@@ -9,7 +9,7 @@ import { LeaderboardTable } from '@/components/triathlon/LeaderboardTable';
 import { api } from '@/lib/api-client';
 import type { TournamentState } from '@shared/types';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Trophy, Users, Target, Flag, Calculator, RefreshCw, Play, CheckCircle } from 'lucide-react';
+import { Trophy, Users, Target, Flag, Calculator, RefreshCw, Play, CheckCircle, Snowflake } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -56,49 +56,65 @@ export function TriathlonManager() {
   }
   return (
     <AppLayout container>
-      <div className="mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            Triathlon Hub
-            {state?.status === 'completed' && <Trophy className="w-6 h-6 text-yellow-500" />}
+      <div className="mb-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-winter-blue/10 pb-8">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 text-winter-blue">
+            <Snowflake className="w-5 h-5 animate-spin-slow" />
+            <span className="text-xs font-black uppercase tracking-widest italic">8th Annual Triathlon</span>
+          </div>
+          <h1 className="text-4xl font-black tracking-tighter text-slate-900 italic uppercase flex items-center gap-3">
+            Tournament Hub
+            {state?.status === 'completed' && <Trophy className="w-8 h-8 text-yellow-500 drop-shadow-sm" />}
           </h1>
-          <p className="text-muted-foreground font-medium">Manage the Knights of Columbus Tournament</p>
+          <p className="text-slate-500 font-bold text-sm flex items-center gap-2">
+            Proceeds benefit <span className="text-winter-blue underline underline-offset-4 decoration-2">Kicks for Kids 406</span>
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Button 
-            variant="outline" 
-            size="sm" 
+          <Button
+            variant="outline"
+            size="sm"
             onClick={fetchState}
             disabled={refreshing}
-            className="bg-white"
+            className="rounded-xl border-winter-blue/20 bg-white hover:bg-winter-blue/5 h-10 px-4 font-bold"
           >
             <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
           {state?.status === 'registration' && state.teams.length >= 2 && (
-            <Button size="sm" className="bg-[#1a472a] text-white" onClick={() => updateStatus('active')}>
-              <Play className="w-4 h-4 mr-2" /> Start Tournament
+            <Button size="sm" className="bg-winter-blue hover:bg-blue-700 text-white rounded-xl h-10 px-6 font-bold shadow-lg shadow-blue-200" onClick={() => updateStatus('active')}>
+              <Play className="w-4 h-4 mr-2" /> Start Events
             </Button>
           )}
           {state?.status === 'active' && (
-            <Button size="sm" className="bg-yellow-600 text-white" onClick={() => updateStatus('completed')}>
+            <Button size="sm" className="bg-yellow-500 hover:bg-yellow-600 text-white rounded-xl h-10 px-6 font-bold shadow-lg shadow-yellow-100" onClick={() => updateStatus('completed')}>
               <CheckCircle className="w-4 h-4 mr-2" /> Finalize Results
             </Button>
           )}
-          <div className="px-3 py-1.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider bg-white border rounded-lg shadow-sm">
+          <div className="px-4 py-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest bg-white border border-winter-blue/10 rounded-xl shadow-sm">
             <div className={`w-2 h-2 rounded-full ${state?.status === 'active' ? 'bg-green-500 animate-pulse' : 'bg-slate-300'}`} />
             {state?.status}
           </div>
         </div>
       </div>
       <Tabs defaultValue="leaderboard" className="w-full">
-        <div className="overflow-x-auto pb-1 mb-8">
-          <TabsList className="flex w-max lg:w-full h-12 bg-secondary/50 p-1">
-            <TabsTrigger value="leaderboard" className="gap-2 min-w-[120px]"><Trophy className="w-4 h-4"/> Standings</TabsTrigger>
-            <TabsTrigger value="teams" className="gap-2 min-w-[120px]"><Users className="w-4 h-4"/> Teams</TabsTrigger>
-            <TabsTrigger value="golf" className="gap-2 min-w-[120px]"><Target className="w-4 h-4"/> Golf</TabsTrigger>
-            <TabsTrigger value="cornhole" className="gap-2 min-w-[120px]"><Flag className="w-4 h-4"/> Cornhole</TabsTrigger>
-            <TabsTrigger value="cribbage" className="gap-2 min-w-[120px]"><Calculator className="w-4 h-4"/> Cribbage</TabsTrigger>
+        <div className="overflow-x-auto pb-2 mb-8 no-scrollbar">
+          <TabsList className="flex w-max lg:w-full h-14 bg-winter-blue/5 p-1.5 rounded-2xl border border-winter-blue/10">
+            <TabsTrigger value="leaderboard" className="gap-2 px-6 rounded-xl font-bold data-[state=active]:bg-white data-[state=active]:text-winter-blue data-[state=active]:shadow-sm">
+              <Trophy className="w-4 h-4"/> Standings
+            </TabsTrigger>
+            <TabsTrigger value="teams" className="gap-2 px-6 rounded-xl font-bold data-[state=active]:bg-white data-[state=active]:text-winter-blue data-[state=active]:shadow-sm">
+              <Users className="w-4 h-4"/> Teams
+            </TabsTrigger>
+            <TabsTrigger value="golf" className="gap-2 px-6 rounded-xl font-bold data-[state=active]:bg-white data-[state=active]:text-winter-blue data-[state=active]:shadow-sm">
+              <Target className="w-4 h-4"/> Golf
+            </TabsTrigger>
+            <TabsTrigger value="cornhole" className="gap-2 px-6 rounded-xl font-bold data-[state=active]:bg-white data-[state=active]:text-winter-blue data-[state=active]:shadow-sm">
+              <Flag className="w-4 h-4"/> Cornhole
+            </TabsTrigger>
+            <TabsTrigger value="cribbage" className="gap-2 px-6 rounded-xl font-bold data-[state=active]:bg-white data-[state=active]:text-winter-blue data-[state=active]:shadow-sm">
+              <Calculator className="w-4 h-4"/> Cribbage
+            </TabsTrigger>
           </TabsList>
         </div>
         <AnimatePresence mode="wait">
@@ -108,24 +124,25 @@ export function TriathlonManager() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
+            className="bg-white/40 backdrop-blur-sm rounded-3xl p-1 border border-winter-blue/5 min-h-[500px]"
           >
-            <TabsContent value="leaderboard">
+            <TabsContent value="leaderboard" className="mt-0">
               <LeaderboardTable state={state!} />
             </TabsContent>
-            <TabsContent value="teams">
+            <TabsContent value="teams" className="mt-0 p-4">
               <TeamManager teams={state?.teams || []} onUpdate={fetchState} />
             </TabsContent>
-            <TabsContent value="golf">
+            <TabsContent value="golf" className="mt-0 p-4">
               <MiniGolfView teams={state?.teams || []} scores={state?.golfScores || {}} onUpdate={fetchState} />
             </TabsContent>
-            <TabsContent value="cornhole">
+            <TabsContent value="cornhole" className="mt-0 p-4">
               <CornholeBracket
                 matches={state?.cornholeMatches || []}
                 teams={state?.teams || []}
                 onUpdate={fetchState}
               />
             </TabsContent>
-            <TabsContent value="cribbage">
+            <TabsContent value="cribbage" className="mt-0 p-4">
               <CribbageManager
                 matches={state?.cribbageMatches || []}
                 teams={state?.teams || []}

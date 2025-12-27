@@ -1,5 +1,5 @@
 import React from "react";
-import { Home, Trophy, Users, Target, Flag, Calculator } from "lucide-react";
+import { Home, Trophy, Users, Target, Grid, Dices, Square } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Sidebar,
@@ -15,61 +15,87 @@ import {
 export function AppSidebar(): JSX.Element {
   const location = useLocation();
   return (
-    <Sidebar className="border-r border-slate-200">
-      <SidebarHeader className="bg-[#1a472a] text-white p-4">
+    <Sidebar className="border-r border-winter-blue/10">
+      <SidebarHeader className="bg-winter-blue text-white p-6">
         <div className="flex items-center gap-3">
-          <div className="h-8 w-8 rounded-lg bg-[#d4a373] flex items-center justify-center">
-            <Trophy className="w-5 h-5 text-[#1a472a]" />
+          <div className="h-10 w-10 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur shadow-lg border border-white/20">
+            <Trophy className="w-6 h-6 text-ice-white" />
           </div>
-          <span className="text-sm font-bold tracking-tight">Lazy Bum Tracker</span>
+          <div className="flex flex-col">
+            <span className="text-sm font-black tracking-tighter leading-none uppercase italic">Lazy Bum</span>
+            <span className="text-[10px] font-bold text-ice-white/70 uppercase tracking-widest">Triathlon Hub</span>
+          </div>
         </div>
       </SidebarHeader>
-      <SidebarContent className="p-2">
+      <SidebarContent className="p-3">
         <SidebarGroup>
-          <SidebarGroupLabel className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">Main</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 px-2">Navigation</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={location.pathname === "/"}>
-                <Link to="/"><Home className="w-4 h-4" /> <span>Dashboard</span></Link>
+              <SidebarMenuButton asChild isActive={location.pathname === "/"} className="rounded-xl h-11 px-3">
+                <Link to="/" className="gap-3">
+                  <Home className="w-5 h-5" /> 
+                  <span className="font-bold">Poster Home</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={location.pathname === "/app"}>
-                <Link to="/app"><Trophy className="w-4 h-4" /> <span>Tournament Hub</span></Link>
+              <SidebarMenuButton asChild isActive={location.pathname === "/app"} className="rounded-xl h-11 px-3">
+                <Link to="/app" className="gap-3">
+                  <Trophy className="w-5 h-5" /> 
+                  <span className="font-bold">Leaderboard</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
-        <SidebarGroup className="mt-4">
-          <SidebarGroupLabel className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2">Event Modules</SidebarGroupLabel>
+        <SidebarGroup className="mt-6">
+          <SidebarGroupLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 px-2">Event Scopes</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <Link to="/app"><Users className="w-4 h-4" /> <span>Teams</span></Link>
+              <SidebarMenuButton asChild className="rounded-xl h-11 px-3">
+                <Link to="/app" className="gap-3">
+                  <Users className="w-5 h-5" /> 
+                  <span className="font-bold text-sm">Teams & Registration</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <Link to="/app"><Target className="w-4 h-4" /> <span>Mini Golf</span></Link>
+              <SidebarMenuButton asChild className="rounded-xl h-11 px-3">
+                <Link to="/app" className="gap-3">
+                  <Target className="w-5 h-5" /> 
+                  <span className="font-bold text-sm">Mini Golf Course</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <Link to="/app"><Flag className="w-4 h-4" /> <span>Cornhole</span></Link>
+              <SidebarMenuButton asChild className="rounded-xl h-11 px-3">
+                <Link to="/app" className="gap-3">
+                  <Square className="w-5 h-5" /> 
+                  <span className="font-bold text-sm">Cornhole Arena</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <Link to="/app"><Calculator className="w-4 h-4" /> <span>Cribbage</span></Link>
+              <SidebarMenuButton asChild className="rounded-xl h-11 px-3">
+                <Link to="/app" className="gap-3">
+                  <Dices className="w-5 h-5" /> 
+                  <span className="font-bold text-sm">Cribbage Hall</span>
+                </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="border-t p-4 bg-slate-50">
-        <div className="flex items-center gap-2 text-[10px] text-muted-foreground uppercase font-bold tracking-tighter">
-          <div className="w-1.5 h-1.5 rounded-full bg-green-500" />
-          System Operational
+      <SidebarFooter className="border-t p-6 bg-slate-50/50">
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse shadow-sm shadow-green-200" />
+            <span className="text-[10px] font-black text-slate-500 uppercase">Live Tracking Active</span>
+          </div>
+          <p className="text-[9px] font-bold text-slate-400 uppercase leading-tight italic">
+            Official Scoring App of the Knights of Columbus #1259
+          </p>
         </div>
       </SidebarFooter>
     </Sidebar>
