@@ -2,10 +2,14 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Trophy, Snowflake, Calendar, MapPin, Phone, Mail, ArrowRight, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { AvatarSelector } from '@/components/triathlon/AvatarSelector';
 import { api } from '@/lib/api-client';
 import type { TournamentState } from '@shared/types';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 export function HomePage() {
   const navigate = useNavigate();
   const [state, setState] = useState<TournamentState | null>(null);
@@ -14,6 +18,104 @@ export function HomePage() {
       .then(setState)
       .catch(console.error);
   }, []);
+
+  const [regOpen, setRegOpen] = useState(false);
+  const [regSuccess, setRegSuccess] = useState(false);
+  const [formData, setFormData] = useState({ name: '', member1: '', member2: '', avatarUrl: '' });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handlePublicRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    try {
+      await api('/api/teams', {
+        method: 'POST',
+        body: JSON.stringify(formData)
+      });
+      setRegSuccess(true);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const PublicRegForm = (
+    <AnimatePresence mode="wait">
+      {!regSuccess ? (
+        <motion.form 
+          key="form"
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          onSubmit={handlePublicRegister} className="space-y-5 pt-4"
+        >
+          <div className="bg-winter-blue/5 border border-winter-blue/20 rounded-2xl p-4 flex items-center gap-4 mb-2">
+            <div className="w-10 h-10 bg-white rounded-xl shadow-inner flex items-center justify-center p-2 shrink-0">
+              <Trophy className="text-winter-blue w-6 h-6" />
+            </div>
+            <p className="text-[10px] font-bold text-slate-500 leading-tight">
+              Fundraiser Entry: <span className="text-winter-blue font-black">$50 per team</span> payable on-site. Supports Kicks for Kids 406.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Team Name</Label>
+            <Input
+              value={formData.name}
+              onChange={e => setFormData(f => ({ ...f, name: e.target.value }))}
+              placeholder="e.g., The Snow Drifters"
+              required
+              className="rounded-xl h-12 font-bold"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Player 1</Label>
+              <Input
+                value={formData.member1}
+                onChange={e => setFormData(f => ({ ...f, member1: e.target.value }))}
+                placeholder="Name"
+                required
+                className="rounded-xl h-12 font-bold"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Player 2</Label>
+              <Input
+                value={formData.member2}
+                onChange={e => setFormData(f => ({ ...f, member2: e.target.value }))}
+                placeholder="Name"
+                className="rounded-xl h-12 font-bold"
+              />
+            </div>
+          </div>
+          <AvatarSelector 
+            selectedUrl={formData.avatarUrl} 
+            onSelect={(url) => setFormData(f => ({ ...f, avatarUrl: url }))} 
+          />
+          <Button disabled={isSubmitting} type="submit" className="w-full bg-[#d4a373] hover:bg-[#c39262] text-winter-blue font-black h-14 rounded-2xl shadow-xl italic uppercase text-lg">
+            {isSubmitting ? "Registering..." : "Join the Gauntlet"}
+          </Button>
+        </motion.form>
+      ) : (
+        <motion.div 
+          key="success"
+          initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+          className="text-center py-12 space-y-6"
+        >
+          <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
+            <Trophy className="w-10 h-10" />
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-3xl font-black italic uppercase tracking-tighter text-winter-blue">You're In!</h3>
+            <p className="font-bold text-slate-500">Your team has been registered for the 8th Annual Triathlon.</p>
+          </div>
+          <Button onClick={() => navigate('/app')} className="w-full bg-winter-blue hover:bg-blue-700 text-white font-black h-14 rounded-2xl shadow-xl italic uppercase">
+            View Your Spot on Leaderboard
+          </Button>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+
   const topThree = useMemo(() => {
     if (!state || state.teams.length === 0) return [];
     const pointScale = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
@@ -107,16 +209,35 @@ export function HomePage() {
             transition={{ delay: 0.5 }}
             className="pt-8 flex flex-col items-center gap-4"
           >
-            <Button
-              size="lg"
-              onClick={() => navigate('/app')}
-              className="bg-[#d4a373] hover:bg-[#c39262] text-winter-blue font-black px-12 h-16 rounded-2xl shadow-2xl transition-all hover:scale-105 active:scale-95 text-xl"
-            >
-              TOURNAMENT HUB
-              <ArrowRight className="ml-2 w-6 h-6" />
-            </Button>
-            <a 
-              href="https://kicksforkids406.com/" 
+            <div className="flex flex-col md:flex-row gap-4">
+              <Button
+                size="lg"
+                onClick={() => navigate('/app')}
+                className="bg-winter-blue hover:bg-blue-700 text-white font-black px-12 h-16 rounded-2xl shadow-2xl transition-all hover:scale-105 active:scale-95 text-xl"
+              >
+                VIEW HUB
+                <ArrowRight className="ml-2 w-6 h-6" />
+              </Button>
+              <Dialog open={regOpen} onOpenChange={(o) => { setRegOpen(o); if(!o) setRegSuccess(false); }}>
+                <DialogTrigger asChild>
+                  <Button
+                    size="lg"
+                    className="bg-[#d4a373] hover:bg-[#c39262] text-winter-blue font-black px-12 h-16 rounded-2xl shadow-2xl transition-all hover:scale-105 active:scale-95 text-xl"
+                  >
+                    REGISTER TEAM
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md rounded-3xl overflow-hidden">
+                  <DialogHeader>
+                    <DialogTitle className="text-2xl font-black italic uppercase tracking-tighter text-winter-blue text-center">Join the Triathlon</DialogTitle>
+                    <DialogDescription className="text-center font-bold text-slate-500">Fast-track your registration below.</DialogDescription>
+                  </DialogHeader>
+                  {PublicRegForm}
+                </DialogContent>
+              </Dialog>
+            </div>
+            <a
+              href="https://kicksforkids406.com/"
               target="_blank" 
               rel="noopener noreferrer"
               className="group flex items-center gap-3 bg-white/10 hover:bg-white/20 p-4 rounded-2xl border border-white/10 transition-all"

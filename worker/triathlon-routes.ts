@@ -26,7 +26,7 @@ export function triathlonRoutes(app: Hono<{ Bindings: Env }>) {
       name: teamData.name,
       member1: teamData.member1,
       member2: teamData.member2 || '',
-      avatarUrl: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(teamData.name)}`
+      avatarUrl: teamData.avatarUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(teamData.name)}`
     };
     const updated = await tournament.addTeam(newTeam);
     return ok(c, updated);

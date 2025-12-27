@@ -8,13 +8,14 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Plus, Users, Heart, ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
+import { AvatarSelector } from './AvatarSelector';
 interface TeamManagerProps {
   teams: Team[];
   onUpdate: () => void;
 }
 export function TeamManager({ teams, onUpdate }: TeamManagerProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [formData, setFormData] = useState({ name: '', member1: '', member2: '' });
+  const [formData, setFormData] = useState({ name: '', member1: '', member2: '', avatarUrl: '' });
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -23,7 +24,7 @@ export function TeamManager({ teams, onUpdate }: TeamManagerProps) {
         body: JSON.stringify(formData)
       });
       toast.success('Team registered for Kicks for Kids!');
-      setFormData({ name: '', member1: '', member2: '' });
+      setFormData({ name: '', member1: '', member2: '', avatarUrl: '' });
       setIsOpen(false);
       onUpdate();
     } catch (err) {
@@ -74,6 +75,12 @@ export function TeamManager({ teams, onUpdate }: TeamManagerProps) {
                   className="rounded-xl h-12 font-bold border-winter-blue/10 focus-visible:ring-winter-blue"
                 />
               </div>
+
+              <AvatarSelector 
+                selectedUrl={formData.avatarUrl} 
+                onSelect={(url) => setFormData(f => ({ ...f, avatarUrl: url }))} 
+              />
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Player 1</Label>
