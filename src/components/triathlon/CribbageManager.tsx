@@ -10,7 +10,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { History, PlusCircle, Trophy, ArrowLeftRight, Calculator } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 interface CribbageManagerProps {
   matches: CribbageMatch[];
   teams: Team[];
@@ -64,8 +63,8 @@ export function CribbageManager({ matches, teams, onUpdate }: CribbageManagerPro
               {[1, 2].map(num => (
                 <div key={num} className={`p-4 rounded-2xl border transition-all ${formData.winnerId === (num === 1 ? formData.team1Id : formData.team2Id) && formData.winnerId ? 'bg-blue-50/50 border-winter-blue/20 ring-1 ring-winter-blue/10' : 'bg-white border-slate-100'}`}>
                   <Label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-slate-400">Team Slot {num}</Label>
-                  <Select 
-                    value={num === 1 ? formData.team1Id : formData.team2Id} 
+                  <Select
+                    value={num === 1 ? formData.team1Id : formData.team2Id}
                     onValueChange={v => setFormData(f => ({ ...f, [num === 1 ? 'team1Id' : 'team2Id']: v }))}
                   >
                     <SelectTrigger className="mb-3 h-11 rounded-xl font-bold">
@@ -136,30 +135,28 @@ export function CribbageManager({ matches, teams, onUpdate }: CribbageManagerPro
               </TableRow>
             </TableHeader>
             <TableBody>
-              <AnimatePresence initial={false}>
-                {matches.map((m) => {
-                  const t1 = teams.find(t => t.id === m.team1Id);
-                  const t2 = teams.find(t => t.id === m.team2Id);
-                  return (
-                    <TableRow key={m.id} className="group border-b hover:bg-slate-50/30 transition-colors">
-                      <TableCell className="py-4">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className={m.winnerId === m.team1Id ? 'font-bold text-winter-blue' : 'text-slate-600'}>{t1?.name}</span>
-                          <span className="text-[9px] font-black bg-slate-100 text-slate-400 px-1.5 py-0.5 rounded uppercase">VS</span>
-                          <span className={m.winnerId === m.team2Id ? 'font-bold text-winter-blue' : 'text-slate-600'}>{t2?.name}</span>
-                          {m.winnerId && <Trophy className="w-3 h-3 text-yellow-500 ml-1" />}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums font-black text-winter-blue">
-                        {m.score1} - {m.score2}
-                      </TableCell>
-                      <TableCell className="text-right text-[10px] text-muted-foreground uppercase font-bold">
-                        {format(m.ts, 'h:mm a')}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </AnimatePresence>
+              {matches.map((m) => {
+                const t1 = teams.find(t => t.id === m.team1Id);
+                const t2 = teams.find(t => t.id === m.team2Id);
+                return (
+                  <TableRow key={m.id} className="group border-b hover:bg-slate-50/30 transition-colors">
+                    <TableCell className="py-4">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className={m.winnerId === m.team1Id ? 'font-bold text-winter-blue' : 'text-slate-600'}>{t1?.name}</span>
+                        <span className="text-[9px] font-black bg-slate-100 text-slate-400 px-1.5 py-0.5 rounded uppercase">VS</span>
+                        <span className={m.winnerId === m.team2Id ? 'font-bold text-winter-blue' : 'text-slate-600'}>{t2?.name}</span>
+                        {m.winnerId && <Trophy className="w-3 h-3 text-yellow-500 ml-1" />}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums font-black text-winter-blue">
+                      {m.score1} - {m.score2}
+                    </TableCell>
+                    <TableCell className="text-right text-[10px] text-muted-foreground uppercase font-bold">
+                      {format(m.ts, 'h:mm a')}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
           {matches.length === 0 && (

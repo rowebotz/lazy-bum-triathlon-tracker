@@ -14,13 +14,11 @@ import { Trophy, Users, Target, Flag, Calculator, RefreshCw, Play, CheckCircle, 
 import { Button } from '@/components/ui/button';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
-import { motion, AnimatePresence } from 'framer-motion';
 export function TriathlonManager() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [state, setState] = useState<TournamentState | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [isResetting, setIsResetting] = useState(false);
   const activeTab = searchParams.get('tab') || 'leaderboard';
   const fetchState = async () => {
     setRefreshing(true);
@@ -47,15 +45,12 @@ export function TriathlonManager() {
     }
   };
   const handleReset = async () => {
-    setIsResetting(true);
     try {
       await api('/api/tournament/reset', { method: 'POST' });
       toast.success('Tournament data wiped successfully');
       fetchState();
     } catch (err) {
       toast.error('Failed to reset tournament');
-    } finally {
-      setIsResetting(false);
     }
   };
   useEffect(() => {
@@ -168,44 +163,35 @@ export function TriathlonManager() {
             </TabsTrigger>
           </TabsList>
         </div>
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
-            className="bg-white/40 backdrop-blur-sm rounded-3xl p-1 border border-winter-blue/5 min-h-[500px]"
-          >
-            {state && (
-              <>
-                <TabsContent value="leaderboard" className="mt-0">
-                  <LeaderboardTable state={state} />
-                </TabsContent>
-                <TabsContent value="teams" className="mt-0 p-4">
-                  <TeamManager teams={state.teams || []} onUpdate={fetchState} />
-                </TabsContent>
-                <TabsContent value="golf" className="mt-0 p-4">
-                  <MiniGolfView teams={state.teams || []} scores={state.golfScores || {}} onUpdate={fetchState} />
-                </TabsContent>
-                <TabsContent value="cornhole" className="mt-0 p-4">
-                  <CornholeBracket
-                    matches={state.cornholeMatches || []}
-                    teams={state.teams || []}
-                    onUpdate={fetchState}
-                  />
-                </TabsContent>
-                <TabsContent value="cribbage" className="mt-0 p-4">
-                  <CribbageManager
-                    matches={state.cribbageMatches || []}
-                    teams={state.teams || []}
-                    onUpdate={fetchState}
-                  />
-                </TabsContent>
-              </>
-            )}
-          </motion.div>
-        </AnimatePresence>
+        <div className="bg-white/40 backdrop-blur-sm rounded-3xl p-1 border border-winter-blue/5 min-h-[500px]">
+          {state && (
+            <>
+              <TabsContent value="leaderboard" className="mt-0">
+                <LeaderboardTable state={state} />
+              </TabsContent>
+              <TabsContent value="teams" className="mt-0 p-4">
+                <TeamManager teams={state.teams || []} onUpdate={fetchState} />
+              </TabsContent>
+              <TabsContent value="golf" className="mt-0 p-4">
+                <MiniGolfView teams={state.teams || []} scores={state.golfScores || {}} onUpdate={fetchState} />
+              </TabsContent>
+              <TabsContent value="cornhole" className="mt-0 p-4">
+                <CornholeBracket
+                  matches={state.cornholeMatches || []}
+                  teams={state.teams || []}
+                  onUpdate={fetchState}
+                />
+              </TabsContent>
+              <TabsContent value="cribbage" className="mt-0 p-4">
+                <CribbageManager
+                  matches={state.cribbageMatches || []}
+                  teams={state.teams || []}
+                  onUpdate={fetchState}
+                />
+              </TabsContent>
+            </>
+          )}
+        </div>
       </Tabs>
     </AppLayout>
   );
