@@ -3,6 +3,8 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TeamManager } from '@/components/triathlon/TeamManager';
 import { MiniGolfView } from '@/components/triathlon/MiniGolfView';
+import { CornholeBracket } from '@/components/triathlon/CornholeBracket';
+import { CribbageManager } from '@/components/triathlon/CribbageManager';
 import { LeaderboardTable } from '@/components/triathlon/LeaderboardTable';
 import { api } from '@/lib/api-client';
 import type { TournamentState } from '@shared/types';
@@ -53,8 +55,8 @@ export function TriathlonManager() {
           <TabsTrigger value="leaderboard" className="gap-2"><Trophy className="w-4 h-4"/> Standings</TabsTrigger>
           <TabsTrigger value="teams" className="gap-2"><Users className="w-4 h-4"/> Teams</TabsTrigger>
           <TabsTrigger value="golf" className="gap-2"><Target className="w-4 h-4"/> Golf</TabsTrigger>
-          <TabsTrigger value="cornhole" className="gap-2 opacity-50"><Flag className="w-4 h-4"/> Cornhole</TabsTrigger>
-          <TabsTrigger value="cribbage" className="gap-2 opacity-50"><Calculator className="w-4 h-4"/> Cribbage</TabsTrigger>
+          <TabsTrigger value="cornhole" className="gap-2"><Flag className="w-4 h-4"/> Cornhole</TabsTrigger>
+          <TabsTrigger value="cribbage" className="gap-2"><Calculator className="w-4 h-4"/> Cribbage</TabsTrigger>
         </TabsList>
         <TabsContent value="leaderboard">
           <LeaderboardTable state={state!} />
@@ -66,14 +68,18 @@ export function TriathlonManager() {
           <MiniGolfView teams={state?.teams || []} scores={state?.golfScores || {}} onUpdate={fetchState} />
         </TabsContent>
         <TabsContent value="cornhole">
-          <div className="flex items-center justify-center p-20 border-2 border-dashed rounded-xl">
-             <p className="text-muted-foreground font-medium">Cornhole Module - Coming Phase 2</p>
-          </div>
+          <CornholeBracket 
+            matches={state?.cornholeMatches || []} 
+            teams={state?.teams || []} 
+            onUpdate={fetchState} 
+          />
         </TabsContent>
         <TabsContent value="cribbage">
-          <div className="flex items-center justify-center p-20 border-2 border-dashed rounded-xl">
-             <p className="text-muted-foreground font-medium">Cribbage Module - Coming Phase 2</p>
-          </div>
+          <CribbageManager 
+            matches={state?.cribbageMatches || []} 
+            teams={state?.teams || []} 
+            onUpdate={fetchState} 
+          />
         </TabsContent>
       </Tabs>
     </AppLayout>

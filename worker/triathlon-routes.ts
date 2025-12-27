@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import type { Env } from './core-utils';
 import { TournamentEntity } from "./entities";
 import { ok, bad, isStr } from './core-utils';
-import type { Team } from "@shared/types";
+import type { Team, CribbageMatch } from "@shared/types";
 export function triathlonRoutes(app: Hono<{ Bindings: Env }>) {
   const TOURNAMENT_ID = "main-triathlon";
   app.get('/api/tournament', async (c) => {
@@ -29,6 +29,35 @@ export function triathlonRoutes(app: Hono<{ Bindings: Env }>) {
     if (!isStr(teamId)) return bad(c, 'Invalid teamId');
     const tournament = new TournamentEntity(c.env, TOURNAMENT_ID);
     const updated = await tournament.updateGolfScore(teamId, strokes);
+    return ok(c, updated);
+  });
+  app.post('/api/cornhole/generate', async (c) => {
+    const tournament = new TournamentEntity(c.env, TOURNAMENT_ID);
+    const updated = await tournament.generateCornholeBracket();
+    return ok(c, updated);
+  });
+  app.post('/api/cornhole/match', async (c) => {
+    const { matchId, winnerId, score1, score2 } = (await c.req.json()) as { 
+      matchId: string; 
+      winnerId: string; 
+      score1: number; 
+      score2: number 
+    };
+    if (!isStr(matchId) || !isStr(winnerId)) return bad(c, 'Invalid match data');
+    const tournament = new TournamentEntity(c.env, TOURNAMENT_ID);
+    const updated = await tournament.updateCornholeMatch(matchId, winnerId, score1, score2);
+    return ok(c, updated);
+  });
+  app.post('/api/cribbage/match', async (c) => {
+    const matchData = (await c.req.json()) as Omit<CribbageMatch, 'id' | 'ts'>;
+    if (!matchData.team1Id || !matchData.team2Id || !matchData.winnerId) return bad(c, 'Invalid match result');
+    const tournament = new TournamentEntity(c.env, TOURNAMENT_ID);
+    const match: CribbageMatch = {
+      ...matchData,
+      id: crypto.randomUUID(),
+      ts: Date.now()
+    };
+    const updated = await tournament.addCribbageMatch(match);
     return ok(c, updated);
   });
 }

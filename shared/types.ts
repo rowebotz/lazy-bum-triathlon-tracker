@@ -17,11 +17,13 @@ export interface MiniGolfScore {
 export interface CornholeMatch {
   id: string;
   round: number;
-  team1Id: string | null; // null for byes or pending
+  matchIndex: number; // Position within the round (0 to (2^n)-1)
+  team1Id: string | null;
   team2Id: string | null;
   winnerId: string | null;
   score1?: number;
   score2?: number;
+  nextMatchId?: string; // The ID of the match the winner advances to
 }
 export interface CribbageMatch {
   id: string;
@@ -40,7 +42,6 @@ export interface TournamentState {
   cribbageMatches: CribbageMatch[];
   status: 'registration' | 'active' | 'completed';
 }
-// For compatibility with template boilerplate if needed
 export interface User {
   id: string;
   name: string;
