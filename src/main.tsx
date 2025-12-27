@@ -9,16 +9,19 @@ import {
 } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { RouteErrorBoundary } from '@/components/RouteErrorBoundary';
-import '@/index.css'
+import { RouteErrorBoundary } from '@/components/RouteErrorBoundary';import '@/index.css'
 import { HomePage } from '@/pages/HomePage'
-
+import { TriathlonManager } from '@/pages/TriathlonManager'
 const queryClient = new QueryClient();
-
 const router = createBrowserRouter([
   {
     path: "/",
     element: <HomePage />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: "/app",
+    element: <TriathlonManager />,
     errorElement: <RouteErrorBoundary />,
   },
 ]);
