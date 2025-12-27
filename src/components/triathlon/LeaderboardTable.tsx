@@ -7,45 +7,21 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { motion } from 'framer-motion';
 import { Trophy, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { calculateRankings } from '@shared/scoring';
 import { cn } from '@/lib/utils';
 interface LeaderboardTableProps {
   state: TournamentState;
 }
 export function LeaderboardTable({ state }: LeaderboardTableProps) {
   const rankings = useMemo(() => {
-    if (!state?.teams) return [];
-    const pointScale = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
-    const golfRanks = [...state.teams].sort((a, b) => (state.golfScores[a.id] ?? 999) - (state.golfScores[b.id] ?? 999));
-    const cribbageWins: Record<string, number> = {};
-    state.cribbageMatches.forEach(m => { cribbageWins[m.winnerId] = (cribbageWins[m.winnerId] || 0) + 1; });
-    const cribbageRanks = [...state.teams].sort((a, b) => (cribbageWins[b.id] || 0) - (cribbageWins[a.id] || 0));
-    const cornholeValue: Record<string, number> = {};
-    state.cornholeMatches.forEach(m => {
-      if (m.team1Id) cornholeValue[m.team1Id] = Math.max(cornholeValue[m.team1Id] || 0, m.round);
-      if (m.team2Id) cornholeValue[m.team2Id] = Math.max(cornholeValue[m.team2Id] || 0, m.round);
-      if (m.winnerId) cornholeValue[m.winnerId] = Math.max(cornholeValue[m.winnerId] || 0, m.round + 1);
-    });
-    const cornholeRanks = [...state.teams].sort((a, b) => (cornholeValue[b.id] || 0) - (cornholeValue[a.id] || 0));
-    return state.teams.map((team) => {
-      const gIdx = golfRanks.findIndex(t => t.id === team.id);
-      const cIdx = cribbageRanks.findIndex(t => t.id === team.id);
-      const chIdx = cornholeRanks.findIndex(t => t.id === team.id);
-      const gPts = gIdx < 10 && gIdx !== -1 ? pointScale[gIdx] : 0;
-      const cPts = cIdx < 10 && cIdx !== -1 ? pointScale[cIdx] : 0;
-      const chPts = chIdx < 10 && chIdx !== -1 ? pointScale[chIdx] : 0;
-      return {
-        ...team,
-        strokes: state.golfScores[team.id] ?? 'N/A',
-        cribWins: cribbageWins[team.id] || 0,
-        totalPoints: gPts + cPts + chPts
-      };
-    }).sort((a, b) => b.totalPoints - a.totalPoints);
+    return calculateRankings(state);
   }, [state]);
   const topThree = rankings.slice(0, 3);
   return (
     <div className="space-y-12 pb-12">
-      {topThree.length >= 3 && (
+      {topThree.length > 0 && (
         <div className="flex justify-center items-end gap-2 md:gap-8 pt-20 px-4">
+          {topThree.length > 1 && (
           <motion.div initial={{ height: 0 }} animate={{ height: 120 }} className="w-24 md:w-32 bg-slate-200 rounded-t-xl flex flex-col items-center justify-end pb-4 relative shadow-inner">
             <div className="absolute -top-16 text-center w-full">
               <img src={topThree[1].avatarUrl} className="w-10 h-10 md:w-16 md:h-16 rounded-full border-4 border-slate-200 mx-auto mb-1" />
@@ -54,6 +30,7 @@ export function LeaderboardTable({ state }: LeaderboardTableProps) {
             <Trophy className="w-6 h-6 md:w-8 md:h-8 text-slate-400 mb-1" />
             <span className="font-bold text-lg md:text-xl">2nd</span>
           </motion.div>
+          )}
           <motion.div initial={{ height: 0 }} animate={{ height: 160 }} className="w-24 md:w-32 bg-yellow-100 rounded-t-xl flex flex-col items-center justify-end pb-4 relative shadow-inner">
             <div className="absolute -top-20 text-center w-full">
               <img src={topThree[0].avatarUrl} className="w-14 h-14 md:w-20 md:h-20 rounded-full border-4 border-yellow-200 mx-auto mb-1" />
@@ -62,6 +39,7 @@ export function LeaderboardTable({ state }: LeaderboardTableProps) {
             <Trophy className="w-8 h-8 md:w-10 md:h-10 text-yellow-500 mb-2 animate-bounce" />
             <span className="font-bold text-xl md:text-2xl">1st</span>
           </motion.div>
+          {topThree.length > 2 && (
           <motion.div initial={{ height: 0 }} animate={{ height: 90 }} className="w-24 md:w-32 bg-amber-50 rounded-t-xl flex flex-col items-center justify-end pb-4 relative shadow-inner">
             <div className="absolute -top-12 text-center w-full">
               <img src={topThree[2].avatarUrl} className="w-8 h-8 md:w-14 md:h-14 rounded-full border-4 border-amber-100 mx-auto mb-1" />
@@ -70,6 +48,7 @@ export function LeaderboardTable({ state }: LeaderboardTableProps) {
             <Trophy className="w-5 h-5 md:w-6 md:h-6 text-amber-600 mb-1" />
             <span className="font-bold text-sm md:text-lg">3rd</span>
           </motion.div>
+          )}
         </div>
       )}
       <Card className="border-none shadow-soft overflow-hidden mx-auto max-w-4xl">

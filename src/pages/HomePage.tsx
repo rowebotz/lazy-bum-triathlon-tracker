@@ -10,6 +10,7 @@ import { AvatarSelector } from '@/components/triathlon/AvatarSelector';
 import { api } from '@/lib/api-client';
 import type { TournamentState } from '@shared/types';
 import { motion, AnimatePresence } from 'framer-motion';
+import { calculateRankings } from '@shared/scoring';
 import { cn } from '@/lib/utils';
 export function HomePage() {
   const navigate = useNavigate();
@@ -125,29 +126,8 @@ export function HomePage() {
     </AnimatePresence>
   );
   const topThree = useMemo(() => {
-    if (!state || !state.teams || state.teams.length === 0) return [];
-    const pointScale = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
-    // Exact logic sync with LeaderboardTable
-    const golfRanks = [...state.teams].sort((a, b) => (state.golfScores[a.id] ?? 999) - (state.golfScores[b.id] ?? 999));
-    const cribbageWins: Record<string, number> = {};
-    state.cribbageMatches.forEach(m => { cribbageWins[m.winnerId] = (cribbageWins[m.winnerId] || 0) + 1; });
-    const cribbageRanks = [...state.teams].sort((a, b) => (cribbageWins[b.id] || 0) - (cribbageWins[a.id] || 0));
-    const cornholeValue: Record<string, number> = {};
-    state.cornholeMatches.forEach(m => {
-      if (m.team1Id) cornholeValue[m.team1Id] = Math.max(cornholeValue[m.team1Id] || 0, m.round);
-      if (m.team2Id) cornholeValue[m.team2Id] = Math.max(cornholeValue[m.team2Id] || 0, m.round);
-      if (m.winnerId) cornholeValue[m.winnerId] = Math.max(cornholeValue[m.winnerId] || 0, m.round + 1);
-    });
-    const cornholeRanks = [...state.teams].sort((a, b) => (cornholeValue[b.id] || 0) - (cornholeValue[a.id] || 0));
-    return state.teams.map(team => {
-      const gIdx = golfRanks.findIndex(t => t.id === team.id);
-      const cIdx = cribbageRanks.findIndex(t => t.id === team.id);
-      const chIdx = cornholeRanks.findIndex(t => t.id === team.id);
-      const gPts = gIdx < 10 && gIdx !== -1 ? pointScale[gIdx] : 0;
-      const cPts = cIdx < 10 && cIdx !== -1 ? pointScale[cIdx] : 0;
-      const chPts = chIdx < 10 && chIdx !== -1 ? pointScale[chIdx] : 0;
-      return { ...team, total: gPts + cPts + chPts };
-    }).sort((a, b) => b.total - a.total).slice(0, 3);
+    const rankings = calculateRankings(state);
+    return rankings.slice(0, 3);
   }, [state]);
   const snowflakes = useMemo(() => Array.from({ length: 15 }), []);
   return (
@@ -289,7 +269,7 @@ export function HomePage() {
                         <img src={team.avatarUrl} alt={team.name} className="w-24 h-24 rounded-full border-4 border-slate-50 shadow-xl mx-auto" />
                       </div>
                       <CardTitle className="text-2xl font-black text-slate-800">{team.name}</CardTitle>
-                      <CardDescription className="font-black text-winter-blue text-xl">{team.total} POINTS</CardDescription>
+                      <CardDescription className="font-black text-winter-blue text-xl">{team.totalPoints} POINTS</CardDescription>
                     </CardHeader>
                   </Card>
                 </motion.div>

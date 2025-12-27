@@ -12,6 +12,7 @@ export function calculateRankings(state: TournamentState | null): RankedTeam[] {
   if (!state || !state.teams || state.teams.length === 0) return [];
   const pointScale = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
   // 1. Golf Ranks (Low score wins)
+  // Only teams with recorded scores get points
   const golfTeams = state.teams.filter(t => state.golfScores[t.id] !== undefined && state.golfScores[t.id] > 0);
   const golfSorted = [...golfTeams].sort((a, b) => (state.golfScores[a.id] ?? 999) - (state.golfScores[b.id] ?? 999));
   // 2. Cribbage Ranks (Most wins)
@@ -39,7 +40,7 @@ export function calculateRankings(state: TournamentState | null): RankedTeam[] {
     const chPts = chIdx !== -1 && chIdx < 10 ? pointScale[chIdx] : 0;
     return {
       ...team,
-      strokes: (state.golfScores[team.id] ?? 'N/A') as number | 'N/A',
+      strokes: state.golfScores[team.id] ?? 'N/A',
       cribWins: cribbageWins[team.id] || 0,
       cornholeRank: cornholeValue[team.id] || 0,
       golfPoints: gPts,

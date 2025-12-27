@@ -28,9 +28,10 @@ export function CornholeBracket({ matches, teams, onUpdate }: CornholeBracketPro
   }, [matches]);
   const scrollToRound = (index: number) => {
     if (scrollRef.current) {
-      const col = scrollRef.current.children[0].children[index] as HTMLElement;
+      const container = scrollRef.current.querySelector('.flex.gap-8');
+      const col = container?.children[index] as HTMLElement;
       if (col) {
-        scrollRef.current.scrollTo({ left: col.offsetLeft - 16, behavior: 'smooth' });
+        scrollRef.current.scrollTo({ left: col.offsetLeft - 32, behavior: 'smooth' });
       }
     }
   };
@@ -171,21 +172,21 @@ export function CornholeBracket({ matches, teams, onUpdate }: CornholeBracketPro
                       type="number"
                       value={team.score}
                       onChange={e => setScores(s => ({ ...s, [team.key]: parseInt(e.target.value) || 0 }))}
-                      className="text-center text-3xl font-black h-20 rounded-2xl border-winter-blue/10 bg-winter-blue/5 text-winter-blue"
+                      className="text-center text-3xl font-black h-20 rounded-2xl border-winter-blue/10 bg-winter-blue/5 text-winter-blue focus:ring-winter-blue"
                     />
+                    {team.id && (
                     <Button
-                      disabled={!team.id}
                       className={cn(
                         "w-full font-black italic uppercase rounded-xl h-12 transition-all",
-                        isWinner 
-                          ? 'bg-winter-blue text-white shadow-lg' 
+                        isWinner
+                          ? 'bg-winter-blue text-white shadow-lg'
                           : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
                       )}
-                      variant={team.id ? "default" : "secondary"}
-                      onClick={() => team.id && saveResult(team.id)}
+                      onClick={() => saveResult(team.id!)}
                     >
                       {isWinner ? "Winner Selected" : "Declare Winner"}
                     </Button>
+                    )}
                   </div>
                 );
               })}
