@@ -10,8 +10,9 @@ import { LeaderboardTable } from '@/components/triathlon/LeaderboardTable';
 import { api } from '@/lib/api-client';
 import type { TournamentState } from '@shared/types';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Trophy, Users, Target, Flag, Calculator, RefreshCw, Play, CheckCircle, Snowflake } from 'lucide-react';
+import { Trophy, Users, Target, Flag, Calculator, RefreshCw, Play, CheckCircle, Snowflake, Trash2, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 export function TriathlonManager() {
@@ -19,6 +20,7 @@ export function TriathlonManager() {
   const [state, setState] = useState<TournamentState | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [isResetting, setIsResetting] = useState(false);
   const activeTab = searchParams.get('tab') || 'leaderboard';
   const fetchState = async () => {
     setRefreshing(true);
@@ -42,6 +44,18 @@ export function TriathlonManager() {
       fetchState();
     } catch (err) {
       toast.error('Failed to update status');
+    }
+  };
+  const handleReset = async () => {
+    setIsResetting(true);
+    try {
+      await api('/api/tournament/reset', { method: 'POST' });
+      toast.success('Tournament data wiped successfully');
+      fetchState();
+    } catch (err) {
+      toast.error('Failed to reset tournament');
+    } finally {
+      setIsResetting(false);
     }
   };
   useEffect(() => {
@@ -77,6 +91,37 @@ export function TriathlonManager() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-xl border-red-200 bg-red-50 hover:bg-red-100 text-red-600 h-10 px-4 font-bold"
+              >
+                <Trash2 className="w-4 h-4 mr-2" />
+                Reset Data
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent className="rounded-2xl max-w-sm">
+              <AlertDialogHeader>
+                <div className="flex justify-center mb-4">
+                   <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                      <AlertTriangle className="text-red-600 w-6 h-6" />
+                   </div>
+                </div>
+                <AlertDialogTitle className="text-center font-black uppercase italic tracking-tighter text-red-600">Irreversible Action</AlertDialogTitle>
+                <AlertDialogDescription className="text-center font-bold text-slate-500">
+                  This will delete all teams, scores, and brackets. The tournament will return to registration phase.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter className="flex-col sm:flex-col gap-2 pt-4">
+                <AlertDialogAction onClick={handleReset} className="bg-red-600 hover:bg-red-700 text-white font-black h-12 rounded-xl">
+                  DELETE EVERYTHING
+                </AlertDialogAction>
+                <AlertDialogCancel className="font-bold border-slate-200 h-12 rounded-xl">Cancel</AlertDialogCancel>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
           <Button
             variant="outline"
             size="sm"

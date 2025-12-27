@@ -17,6 +17,12 @@ export function triathlonRoutes(app: Hono<{ Bindings: Env }>) {
     const updated = await tournament.setStatus(status);
     return ok(c, updated);
   });
+  app.post('/api/tournament/reset', async (c) => {
+    const tournament = new TournamentEntity(c.env, TOURNAMENT_ID);
+    const updated = await tournament.reset();
+    console.warn(`[ADMIN ACTION] Tournament reset at ${new Date().toISOString()}`);
+    return ok(c, updated);
+  });
   app.post('/api/teams', async (c) => {
     const teamData = (await c.req.json()) as Partial<Team>;
     if (!teamData.name || !teamData.member1) return bad(c, 'Team name and members required');

@@ -124,4 +124,9 @@ export class TournamentEntity extends IndexedEntity<TournamentState> {
   async setStatus(status: TournamentState['status']): Promise<TournamentState> {
     return this.mutate(s => ({ ...s, status }));
   }
+  async reset(): Promise<TournamentState> {
+    const freshState = { ...TournamentEntity.initialState, id: this.id };
+    await this.save(freshState);
+    return freshState;
+  }
 }
