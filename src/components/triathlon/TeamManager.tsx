@@ -24,7 +24,7 @@ export function TeamManager({ teams, onUpdate }: TeamManagerProps) {
         method: 'POST',
         body: JSON.stringify(formData)
       });
-      toast.success('Team registered for Kicks for Kids!');
+      toast.success('Team registered!');
       setFormData({ name: '', member1: '', member2: '', avatarUrl: '' });
       setIsRegisterOpen(false);
       onUpdate();
@@ -40,7 +40,7 @@ export function TeamManager({ teams, onUpdate }: TeamManagerProps) {
         method: 'PATCH',
         body: JSON.stringify(formData)
       });
-      toast.success('Team updated successfully');
+      toast.success('Team updated');
       setFormData({ name: '', member1: '', member2: '', avatarUrl: '' });
       setEditingTeam(null);
       onUpdate();
@@ -64,59 +64,57 @@ export function TeamManager({ teams, onUpdate }: TeamManagerProps) {
           <h2 className="text-2xl font-black italic uppercase tracking-tighter text-slate-800 flex items-center gap-2">
             <Users className="w-6 h-6 text-winter-blue" /> Registered Pairs ({teams.length})
           </h2>
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Ready for the 8th Annual Gauntlet</p>
+          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Ready for the Gauntlet</p>
         </div>
         <Dialog open={isRegisterOpen} onOpenChange={setIsRegisterOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-winter-blue hover:bg-blue-700 text-white font-black rounded-xl h-12 px-6 shadow-lg shadow-blue-100 italic uppercase">
-              <Plus className="w-5 h-5 mr-2" /> New Team Registration
+            <Button className="bg-winter-blue hover:bg-blue-700 text-white font-black rounded-xl h-11 px-5 shadow-lg italic uppercase text-xs">
+              <Plus className="w-4 h-4 mr-2" /> Register Pair
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-md rounded-3xl">
-            <DialogHeader>
-              <DialogTitle className="text-2xl font-black italic uppercase tracking-tighter text-winter-blue">Join the Triathlon</DialogTitle>
-              <DialogDescription className="font-bold text-slate-500">
-                Register your pair for the fundraiser.
-              </DialogDescription>
+          <DialogContent className="max-w-sm rounded-2xl p-6">
+            <DialogHeader className="pb-2">
+              <DialogTitle className="text-xl font-black italic uppercase tracking-tighter text-winter-blue">Join The Event</DialogTitle>
+              <DialogDescription className="text-xs font-bold text-slate-500">Fast-track your registration.</DialogDescription>
             </DialogHeader>
-            <form onSubmit={handleRegisterSubmit} className="space-y-5 pt-2">
-              <div className="space-y-2">
+            <form onSubmit={handleRegisterSubmit} className="space-y-3">
+              <div className="space-y-1">
                 <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Team Name</Label>
                 <Input
                   value={formData.name}
                   onChange={e => setFormData(f => ({ ...f, name: e.target.value }))}
-                  placeholder="e.g., Billings Freezer Burn"
+                  placeholder="e.g., Billings Burn"
                   required
-                  className="rounded-xl h-12 font-bold border-winter-blue/10 focus-visible:ring-winter-blue"
+                  className="rounded-lg h-10 font-medium text-sm border-winter-blue/10 focus-visible:ring-winter-blue"
                 />
               </div>
               <AvatarSelector
                 selectedUrl={formData.avatarUrl}
                 onSelect={(url) => setFormData(f => ({ ...f, avatarUrl: url }))}
               />
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Player 1</Label>
                   <Input
                     value={formData.member1}
                     onChange={e => setFormData(f => ({ ...f, member1: e.target.value }))}
-                    placeholder="Full Name"
+                    placeholder="Name"
                     required
-                    className="rounded-xl h-12 font-bold border-winter-blue/10 focus-visible:ring-winter-blue"
+                    className="rounded-lg h-10 font-medium text-sm border-winter-blue/10"
                   />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Player 2</Label>
                   <Input
                     value={formData.member2}
                     onChange={e => setFormData(f => ({ ...f, member2: e.target.value }))}
-                    placeholder="Full Name"
-                    className="rounded-xl h-12 font-bold border-winter-blue/10 focus-visible:ring-winter-blue"
+                    placeholder="Name"
+                    className="rounded-lg h-10 font-medium text-sm border-winter-blue/10"
                   />
                 </div>
               </div>
-              <Button type="submit" className="w-full bg-[#d4a373] hover:bg-[#c39262] text-winter-blue font-black h-14 rounded-2xl shadow-xl italic uppercase text-lg">
-                <Heart className="w-5 h-5 mr-2 fill-winter-blue" /> Register Pair
+              <Button type="submit" className="w-full bg-[#d4a373] hover:bg-[#c39262] text-winter-blue font-black h-12 rounded-xl shadow-md italic uppercase text-sm mt-2">
+                <Heart className="w-4 h-4 mr-2 fill-winter-blue" /> Confirm Pair
               </Button>
             </form>
           </DialogContent>
@@ -124,7 +122,7 @@ export function TeamManager({ teams, onUpdate }: TeamManagerProps) {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {teams.map(team => (
-          <Card key={team.id} className="group border-winter-blue/10 hover:border-winter-blue/40 hover:shadow-xl hover:shadow-winter-blue/5 transition-all duration-300 rounded-2xl overflow-hidden bg-white relative">
+          <Card key={team.id} className="group border-winter-blue/10 hover:border-winter-blue/40 hover:shadow-xl transition-all duration-300 rounded-2xl overflow-hidden bg-white relative">
             <Button
               variant="ghost"
               size="icon"
@@ -134,7 +132,7 @@ export function TeamManager({ teams, onUpdate }: TeamManagerProps) {
               <Pencil className="w-4 h-4" />
             </Button>
             <CardHeader className="flex flex-row items-center gap-4 pb-4">
-              <div className="w-14 h-14 rounded-2xl bg-slate-50 overflow-hidden border border-slate-100 shadow-inner group-hover:scale-110 transition-transform">
+              <div className="w-14 h-14 rounded-xl bg-slate-50 overflow-hidden border border-slate-100 shadow-inner group-hover:scale-110 transition-transform">
                 <img src={team.avatarUrl} alt={team.name} className="w-full h-full object-cover" />
               </div>
               <div className="flex-1 min-w-0">
@@ -149,55 +147,47 @@ export function TeamManager({ teams, onUpdate }: TeamManagerProps) {
             </CardHeader>
           </Card>
         ))}
-        {teams.length === 0 && (
-          <div className="col-span-full flex flex-col items-center justify-center py-20 bg-winter-blue/5 rounded-3xl border border-dashed border-winter-blue/20">
-             <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center mb-4">
-                <Users className="w-8 h-8 text-winter-blue/20" />
-             </div>
-             <p className="text-slate-500 font-black italic uppercase tracking-widest text-sm">No teams registered yet.</p>
-          </div>
-        )}
       </div>
       <Dialog open={!!editingTeam} onOpenChange={(open) => !open && setEditingTeam(null)}>
-        <DialogContent className="max-w-md rounded-3xl">
-          <DialogHeader>
-            <DialogTitle className="text-2xl font-black italic uppercase tracking-tighter text-winter-blue">Edit Team Profile</DialogTitle>
-            <DialogDescription className="font-bold text-slate-500">Modify branding or membership details.</DialogDescription>
+        <DialogContent className="max-w-sm rounded-2xl p-6">
+          <DialogHeader className="pb-2">
+            <DialogTitle className="text-xl font-black italic uppercase tracking-tighter text-winter-blue">Edit Profile</DialogTitle>
+            <DialogDescription className="text-xs font-bold text-slate-500">Update branding or members.</DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleEditSubmit} className="space-y-5 pt-2">
-            <div className="space-y-2">
+          <form onSubmit={handleEditSubmit} className="space-y-3">
+            <div className="space-y-1">
               <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Team Name</Label>
               <Input
                 value={formData.name}
                 onChange={e => setFormData(f => ({ ...f, name: e.target.value }))}
                 required
-                className="rounded-xl h-12 font-bold border-winter-blue/10 focus-visible:ring-winter-blue"
+                className="rounded-lg h-10 font-medium text-sm border-winter-blue/10 focus-visible:ring-winter-blue"
               />
             </div>
             <AvatarSelector
               selectedUrl={formData.avatarUrl}
               onSelect={(url) => setFormData(f => ({ ...f, avatarUrl: url }))}
             />
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
                 <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Player 1</Label>
                 <Input
                   value={formData.member1}
                   onChange={e => setFormData(f => ({ ...f, member1: e.target.value }))}
                   required
-                  className="rounded-xl h-12 font-bold border-winter-blue/10 focus-visible:ring-winter-blue"
+                  className="rounded-lg h-10 font-medium text-sm border-winter-blue/10"
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Player 2</Label>
                 <Input
                   value={formData.member2}
                   onChange={e => setFormData(f => ({ ...f, member2: e.target.value }))}
-                  className="rounded-xl h-12 font-bold border-winter-blue/10 focus-visible:ring-winter-blue"
+                  className="rounded-lg h-10 font-medium text-sm border-winter-blue/10"
                 />
               </div>
             </div>
-            <Button type="submit" className="w-full bg-winter-blue hover:bg-blue-700 text-white font-black h-14 rounded-2xl shadow-xl italic uppercase text-lg">
+            <Button type="submit" className="w-full bg-winter-blue hover:bg-blue-700 text-white font-black h-12 rounded-xl shadow-md italic uppercase text-sm mt-2">
               Save Changes
             </Button>
           </form>
