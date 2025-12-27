@@ -10,13 +10,14 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { calculateRankings } from '@shared/scoring';
 import { cn } from '@/lib/utils';
 interface LeaderboardTableProps {
-  state: TournamentState;
+  state: TournamentState | null;
 }
 export function LeaderboardTable({ state }: LeaderboardTableProps) {
   const rankings = useMemo(() => {
     return calculateRankings(state);
   }, [state]);
   const topThree = rankings.slice(0, 3);
+  if (!state) return null;
   return (
     <div className="space-y-12 pb-12">
       {topThree.length > 0 && (
@@ -24,29 +25,38 @@ export function LeaderboardTable({ state }: LeaderboardTableProps) {
           {topThree.length > 1 && (
           <motion.div initial={{ height: 0 }} animate={{ height: 120 }} className="w-24 md:w-32 bg-slate-200 rounded-t-xl flex flex-col items-center justify-end pb-4 relative shadow-inner">
             <div className="absolute -top-16 text-center w-full">
-              <img src={topThree[1].avatarUrl} className="w-10 h-10 md:w-16 md:h-16 rounded-full border-4 border-slate-200 mx-auto mb-1" />
+              <Avatar className="w-10 h-10 md:w-16 md:h-16 border-4 border-slate-200 mx-auto mb-1">
+                <AvatarImage src={topThree[1].avatarUrl} />
+                <AvatarFallback>{topThree[1].name[0]}</AvatarFallback>
+              </Avatar>
               <div className="text-[10px] font-bold line-clamp-1 px-1">{topThree[1].name}</div>
             </div>
             <Trophy className="w-6 h-6 md:w-8 md:h-8 text-slate-400 mb-1" />
-            <span className="font-bold text-lg md:text-xl">2nd</span>
+            <span className="font-bold text-lg md:text-xl text-slate-600">2nd</span>
           </motion.div>
           )}
           <motion.div initial={{ height: 0 }} animate={{ height: 160 }} className="w-24 md:w-32 bg-yellow-100 rounded-t-xl flex flex-col items-center justify-end pb-4 relative shadow-inner">
             <div className="absolute -top-20 text-center w-full">
-              <img src={topThree[0].avatarUrl} className="w-14 h-14 md:w-20 md:h-20 rounded-full border-4 border-yellow-200 mx-auto mb-1" />
+              <Avatar className="w-14 h-14 md:w-20 md:h-20 border-4 border-yellow-200 mx-auto mb-1">
+                <AvatarImage src={topThree[0].avatarUrl} />
+                <AvatarFallback>{topThree[0].name[0]}</AvatarFallback>
+              </Avatar>
               <div className="text-[10px] font-bold line-clamp-1 px-1">{topThree[0].name}</div>
             </div>
             <Trophy className="w-8 h-8 md:w-10 md:h-10 text-yellow-500 mb-2 animate-bounce" />
-            <span className="font-bold text-xl md:text-2xl">1st</span>
+            <span className="font-bold text-xl md:text-2xl text-yellow-700">1st</span>
           </motion.div>
           {topThree.length > 2 && (
           <motion.div initial={{ height: 0 }} animate={{ height: 90 }} className="w-24 md:w-32 bg-amber-50 rounded-t-xl flex flex-col items-center justify-end pb-4 relative shadow-inner">
             <div className="absolute -top-12 text-center w-full">
-              <img src={topThree[2].avatarUrl} className="w-8 h-8 md:w-14 md:h-14 rounded-full border-4 border-amber-100 mx-auto mb-1" />
+              <Avatar className="w-8 h-8 md:w-14 md:h-14 border-4 border-amber-100 mx-auto mb-1">
+                <AvatarImage src={topThree[2].avatarUrl} />
+                <AvatarFallback>{topThree[2].name[0]}</AvatarFallback>
+              </Avatar>
               <div className="text-[10px] font-bold line-clamp-1 px-1">{topThree[2].name}</div>
             </div>
             <Trophy className="w-5 h-5 md:w-6 md:h-6 text-amber-600 mb-1" />
-            <span className="font-bold text-sm md:text-lg">3rd</span>
+            <span className="font-bold text-sm md:text-lg text-amber-800">3rd</span>
           </motion.div>
           )}
         </div>
@@ -54,7 +64,7 @@ export function LeaderboardTable({ state }: LeaderboardTableProps) {
       <Card className="border-none shadow-soft overflow-hidden mx-auto max-w-4xl">
         <CardHeader className="bg-slate-50 border-b py-4">
           <CardTitle className="text-xl flex items-center justify-between">
-            <span>Overall Standings</span>
+            <span className="font-black italic uppercase tracking-tighter text-slate-800">Overall Standings</span>
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -70,7 +80,7 @@ export function LeaderboardTable({ state }: LeaderboardTableProps) {
                     </p>
                   </div>
                   <div className="bg-slate-50 p-2 rounded-lg grid grid-cols-2 gap-x-4 gap-y-1 text-[10px] font-bold text-slate-600">
-                    <span>🥇 1st: 25pts</span>
+                    <span className="text-winter-blue">🥇 1st: 25pts</span>
                     <span>🥈 2nd: 18pts</span>
                     <span>🥉 3rd: 15pts</span>
                     <span>4th: 12pts</span>
@@ -90,11 +100,11 @@ export function LeaderboardTable({ state }: LeaderboardTableProps) {
           <Table>
             <TableHeader>
               <TableRow className="bg-slate-50/50">
-                <TableHead className="w-16 text-center">Rank</TableHead>
-                <TableHead>Team</TableHead>
-                <TableHead className="text-right">Golf</TableHead>
-                <TableHead className="text-right">Crib</TableHead>
-                <TableHead className="text-right">Points</TableHead>
+                <TableHead className="w-16 text-center font-black uppercase text-[10px] tracking-widest">Rank</TableHead>
+                <TableHead className="font-black uppercase text-[10px] tracking-widest">Team</TableHead>
+                <TableHead className="text-right font-black uppercase text-[10px] tracking-widest">Golf</TableHead>
+                <TableHead className="text-right font-black uppercase text-[10px] tracking-widest">Crib</TableHead>
+                <TableHead className="text-right font-black uppercase text-[10px] tracking-widest">Points</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -112,13 +122,13 @@ export function LeaderboardTable({ state }: LeaderboardTableProps) {
                         <AvatarImage src={row.avatarUrl} />
                         <AvatarFallback>{row.name[0]}</AvatarFallback>
                       </Avatar>
-                      <div className="font-bold text-foreground line-clamp-1">{row.name}</div>
+                      <div className="font-bold text-foreground line-clamp-1 italic uppercase tracking-tighter">{row.name}</div>
                     </div>
                   </TableCell>
-                  <TableCell className="text-right tabular-nums text-xs font-medium">{row.strokes}</TableCell>
-                  <TableCell className="text-right tabular-nums text-xs font-medium">{row.cribWins}</TableCell>
+                  <TableCell className="text-right tabular-nums text-xs font-medium text-slate-500">{row.strokes}</TableCell>
+                  <TableCell className="text-right tabular-nums text-xs font-medium text-slate-500">{row.cribWins}</TableCell>
                   <TableCell className="text-right">
-                    <Badge className="bg-[#1a472a] text-[#d4a373] font-bold min-w-10 justify-center">
+                    <Badge className="bg-winter-blue text-white font-bold min-w-10 justify-center rounded-lg shadow-sm">
                       {row.totalPoints}
                     </Badge>
                   </TableCell>

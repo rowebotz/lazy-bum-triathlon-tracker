@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TeamManager } from '@/components/triathlon/TeamManager';
@@ -14,9 +15,11 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 export function TriathlonManager() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [state, setState] = useState<TournamentState | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const activeTab = searchParams.get('tab') || 'leaderboard';
   const fetchState = async () => {
     setRefreshing(true);
     try {
@@ -44,6 +47,9 @@ export function TriathlonManager() {
   useEffect(() => {
     fetchState();
   }, []);
+  const handleTabChange = (value: string) => {
+    setSearchParams({ tab: value });
+  };
   if (loading) {
     return (
       <AppLayout container>
@@ -97,7 +103,7 @@ export function TriathlonManager() {
           </div>
         </div>
       </div>
-      <Tabs defaultValue="leaderboard" className="w-full">
+      <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
         <div className="overflow-x-auto pb-2 mb-8 no-scrollbar">
           <TabsList className="flex w-max lg:w-full h-14 bg-winter-blue/5 p-1.5 rounded-2xl border border-winter-blue/10">
             <TabsTrigger value="leaderboard" className="gap-2 px-6 rounded-xl font-bold data-[state=active]:bg-white data-[state=active]:text-winter-blue data-[state=active]:shadow-sm">
@@ -119,36 +125,40 @@ export function TriathlonManager() {
         </div>
         <AnimatePresence mode="wait">
           <motion.div
-            key="tab-content"
+            key={activeTab}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
             className="bg-white/40 backdrop-blur-sm rounded-3xl p-1 border border-winter-blue/5 min-h-[500px]"
           >
-            <TabsContent value="leaderboard" className="mt-0">
-              <LeaderboardTable state={state!} />
-            </TabsContent>
-            <TabsContent value="teams" className="mt-0 p-4">
-              <TeamManager teams={state?.teams || []} onUpdate={fetchState} />
-            </TabsContent>
-            <TabsContent value="golf" className="mt-0 p-4">
-              <MiniGolfView teams={state?.teams || []} scores={state?.golfScores || {}} onUpdate={fetchState} />
-            </TabsContent>
-            <TabsContent value="cornhole" className="mt-0 p-4">
-              <CornholeBracket
-                matches={state?.cornholeMatches || []}
-                teams={state?.teams || []}
-                onUpdate={fetchState}
-              />
-            </TabsContent>
-            <TabsContent value="cribbage" className="mt-0 p-4">
-              <CribbageManager
-                matches={state?.cribbageMatches || []}
-                teams={state?.teams || []}
-                onUpdate={fetchState}
-              />
-            </TabsContent>
+            {state && (
+              <>
+                <TabsContent value="leaderboard" className="mt-0">
+                  <LeaderboardTable state={state} />
+                </TabsContent>
+                <TabsContent value="teams" className="mt-0 p-4">
+                  <TeamManager teams={state.teams || []} onUpdate={fetchState} />
+                </TabsContent>
+                <TabsContent value="golf" className="mt-0 p-4">
+                  <MiniGolfView teams={state.teams || []} scores={state.golfScores || {}} onUpdate={fetchState} />
+                </TabsContent>
+                <TabsContent value="cornhole" className="mt-0 p-4">
+                  <CornholeBracket
+                    matches={state.cornholeMatches || []}
+                    teams={state.teams || []}
+                    onUpdate={fetchState}
+                  />
+                </TabsContent>
+                <TabsContent value="cribbage" className="mt-0 p-4">
+                  <CribbageManager
+                    matches={state.cribbageMatches || []}
+                    teams={state.teams || []}
+                    onUpdate={fetchState}
+                  />
+                </TabsContent>
+              </>
+            )}
           </motion.div>
         </AnimatePresence>
       </Tabs>

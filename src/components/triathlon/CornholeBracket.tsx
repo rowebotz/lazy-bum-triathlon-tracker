@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
-import { Trophy, Swords, Zap, ChevronRight, ChevronLeft } from 'lucide-react';
+import { Trophy, Swords, Zap, ChevronRight, ChevronLeft, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
 interface CornholeBracketProps {
@@ -17,6 +17,7 @@ interface CornholeBracketProps {
 export function CornholeBracket({ matches, teams, onUpdate }: CornholeBracketProps) {
   const [selectedMatch, setSelectedMatch] = useState<CornholeMatch | null>(null);
   const [scores, setScores] = useState({ s1: 0, s2: 0 });
+  const [isGenerating, setIsGenerating] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const rounds = useMemo(() => {
     const rMap: Record<number, CornholeMatch[]> = {};
@@ -28,7 +29,7 @@ export function CornholeBracket({ matches, teams, onUpdate }: CornholeBracketPro
   }, [matches]);
   const scrollToRound = (index: number) => {
     if (scrollRef.current) {
-      const container = scrollRef.current.querySelector('.flex.gap-8');
+      const container = scrollRef.current.querySelector('[data-bracket-rounds-container]');
       const col = container?.children[index] as HTMLElement;
       if (col) {
         scrollRef.current.scrollTo({ left: col.offsetLeft - 32, behavior: 'smooth' });
@@ -36,7 +37,6 @@ export function CornholeBracket({ matches, teams, onUpdate }: CornholeBracketPro
     }
   };
   const handleMatchClick = (match: CornholeMatch) => {
-    const isBye = (!match.team1Id || !match.team2Id) && match.round === 0;
     if (!match.team1Id && !match.team2Id) {
       toast.info("Waiting for results from previous round...");
       return;
@@ -44,16 +44,28 @@ export function CornholeBracket({ matches, teams, onUpdate }: CornholeBracketPro
     setSelectedMatch(match);
     setScores({ s1: match.score1 || 0, s2: match.score2 || 0 });
   };
+  const handleGenerate = async () => {
+    setIsGenerating(true);
+    try {
+      await api('/api/cornhole/generate', { method: 'POST' });
+      onUpdate();
+      toast.success('Bracket generated successfully!');
+    } catch (err) {
+      toast.error('Failed to generate bracket');
+    } finally {
+      setIsGenerating(false);
+    }
+  };
   const saveResult = async (winnerId: string) => {
     if (!selectedMatch) return;
     try {
       await api('/api/cornhole/match', {
         method: 'POST',
-        body: JSON.stringify({ 
-          matchId: selectedMatch.id, 
-          winnerId, 
-          score1: scores.s1, 
-          score2: scores.s2 
+        body: JSON.stringify({
+          matchId: selectedMatch.id,
+          winnerId,
+          score1: scores.s1,
+          score2: scores.s2
         })
       });
       onUpdate();
@@ -69,8 +81,13 @@ export function CornholeBracket({ matches, teams, onUpdate }: CornholeBracketPro
         <Swords className="w-16 h-16 text-winter-blue mb-4 opacity-20" />
         <h3 className="text-xl font-black italic uppercase tracking-tighter text-winter-blue">No Bracket Active</h3>
         <p className="text-slate-500 font-bold mb-8 text-center max-w-xs">Register teams first, then generate the winter gauntlet.</p>
-        <Button onClick={() => api('/api/cornhole/generate', { method: 'POST' }).then(onUpdate)} className="bg-winter-blue hover:bg-blue-700 text-white font-black h-14 px-10 rounded-2xl shadow-xl italic uppercase text-lg">
-          Generate Bracket
+        <Button 
+          onClick={handleGenerate} 
+          disabled={isGenerating}
+          className="bg-winter-blue hover:bg-blue-700 text-white font-black h-14 px-10 rounded-2xl shadow-xl italic uppercase text-lg"
+        >
+          {isGenerating ? <Loader2 className="w-6 h-6 animate-spin mr-2" /> : null}
+          {isGenerating ? "Generating..." : "Generate Bracket"}
         </Button>
       </div>
     );
@@ -85,7 +102,7 @@ export function CornholeBracket({ matches, teams, onUpdate }: CornholeBracketPro
         ))}
       </div>
       <div ref={scrollRef} className="overflow-x-auto pb-8 relative scroll-smooth no-scrollbar">
-        <div className="flex gap-8 min-w-max px-4">
+        <div data-bracket-rounds-container className="flex gap-8 min-w-max px-4">
           {rounds.map((roundMatches, rIdx) => (
             <div key={rIdx} className="flex flex-col justify-around gap-12 w-64">
               <div className="text-center py-2 bg-winter-blue text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm">
@@ -108,10 +125,10 @@ export function CornholeBracket({ matches, teams, onUpdate }: CornholeBracketPro
                     <Card
                       className={cn(
                         "cursor-pointer transition-all duration-300 rounded-2xl border-2 hover:scale-[1.02] active:scale-[0.98]",
-                        isFinished 
-                          ? 'bg-slate-50 border-slate-100 opacity-80' 
+                        isFinished
+                          ? 'bg-slate-50 border-slate-100 opacity-80'
                           : isReady || isBye
-                            ? 'bg-white border-winter-blue shadow-lg shadow-blue-50' 
+                            ? 'bg-white border-winter-blue shadow-lg shadow-blue-50'
                             : 'bg-white border-dashed border-slate-200'
                       )}
                       onClick={() => handleMatchClick(match)}

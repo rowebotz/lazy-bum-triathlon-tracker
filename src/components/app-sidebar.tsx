@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/sidebar";
 export function AppSidebar(): JSX.Element {
   const location = useLocation();
+  const currentPath = location.pathname;
+  const currentTab = new URLSearchParams(location.search).get('tab');
   return (
     <Sidebar className="border-r border-winter-blue/10">
       <SidebarHeader className="bg-winter-blue text-white p-6">
@@ -32,17 +34,17 @@ export function AppSidebar(): JSX.Element {
           <SidebarGroupLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 px-2">Navigation</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={location.pathname === "/"} className="rounded-xl h-11 px-3">
+              <SidebarMenuButton asChild isActive={currentPath === "/"} className="rounded-xl h-11 px-3">
                 <Link to="/" className="gap-3">
-                  <Home className="w-5 h-5" /> 
+                  <Home className="w-5 h-5" />
                   <span className="font-bold">Poster Home</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive={location.pathname === "/app"} className="rounded-xl h-11 px-3">
-                <Link to="/app" className="gap-3">
-                  <Trophy className="w-5 h-5" /> 
+              <SidebarMenuButton asChild isActive={currentPath === "/app" && (!currentTab || currentTab === "leaderboard")} className="rounded-xl h-11 px-3">
+                <Link to="/app?tab=leaderboard" className="gap-3">
+                  <Trophy className="w-5 h-5" />
                   <span className="font-bold">Leaderboard</span>
                 </Link>
               </SidebarMenuButton>
@@ -53,33 +55,33 @@ export function AppSidebar(): JSX.Element {
           <SidebarGroupLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2 px-2">Event Scopes</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild className="rounded-xl h-11 px-3">
-                <Link to="/app" className="gap-3">
-                  <Users className="w-5 h-5" /> 
+              <SidebarMenuButton asChild isActive={currentPath === "/app" && currentTab === "teams"} className="rounded-xl h-11 px-3">
+                <Link to="/app?tab=teams" className="gap-3">
+                  <Users className="w-5 h-5" />
                   <span className="font-bold text-sm">Teams & Registration</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild className="rounded-xl h-11 px-3">
-                <Link to="/app" className="gap-3">
-                  <Target className="w-5 h-5" /> 
+              <SidebarMenuButton asChild isActive={currentPath === "/app" && currentTab === "golf"} className="rounded-xl h-11 px-3">
+                <Link to="/app?tab=golf" className="gap-3">
+                  <Target className="w-5 h-5" />
                   <span className="font-bold text-sm">Mini Golf Course</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild className="rounded-xl h-11 px-3">
-                <Link to="/app" className="gap-3">
-                  <Square className="w-5 h-5" /> 
+              <SidebarMenuButton asChild isActive={currentPath === "/app" && currentTab === "cornhole"} className="rounded-xl h-11 px-3">
+                <Link to="/app?tab=cornhole" className="gap-3">
+                  <Square className="w-5 h-5" />
                   <span className="font-bold text-sm">Cornhole Arena</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild className="rounded-xl h-11 px-3">
-                <Link to="/app" className="gap-3">
-                  <Dices className="w-5 h-5" /> 
+              <SidebarMenuButton asChild isActive={currentPath === "/app" && currentTab === "cribbage"} className="rounded-xl h-11 px-3">
+                <Link to="/app?tab=cribbage" className="gap-3">
+                  <Dices className="w-5 h-5" />
                   <span className="font-bold text-sm">Cribbage Hall</span>
                 </Link>
               </SidebarMenuButton>

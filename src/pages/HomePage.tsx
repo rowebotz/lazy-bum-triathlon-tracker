@@ -15,15 +15,15 @@ import { cn } from '@/lib/utils';
 export function HomePage() {
   const navigate = useNavigate();
   const [state, setState] = useState<TournamentState | null>(null);
+  const [regOpen, setRegOpen] = useState(false);
+  const [regSuccess, setRegSuccess] = useState(false);
+  const [formData, setFormData] = useState({ name: '', member1: '', member2: '', avatarUrl: '' });
+  const [isSubmitting, setIsSubmitting] = useState(false);
   useEffect(() => {
     api<TournamentState>('/api/tournament')
       .then(setState)
       .catch(console.error);
   }, []);
-  const [regOpen, setRegOpen] = useState(false);
-  const [regSuccess, setRegSuccess] = useState(false);
-  const [formData, setFormData] = useState({ name: '', member1: '', member2: '', avatarUrl: '' });
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const handlePublicRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -123,19 +123,36 @@ export function HomePage() {
     </AnimatePresence>
   );
   const topThree = useMemo(() => calculateRankings(state).slice(0, 3), [state]);
-  const snowflakes = useMemo(() => Array.from({ length: 15 }), []);
+  // Stabilize snowflake properties to prevent flickering on re-renders
+  const snowflakeData = useMemo(() => Array.from({ length: 15 }).map((_, i) => ({
+    id: i,
+    left: `${Math.random() * 100}%`,
+    duration: 8 + Math.random() * 12,
+    delay: Math.random() * 10,
+    size: 16 + Math.random() * 16,
+    drift: Math.random() * 10 - 5
+  })), []);
   return (
     <div className="min-h-screen bg-winter-blue/5 overflow-x-hidden relative">
       <div className="fixed inset-0 pointer-events-none z-0">
-        {snowflakes.map((_, i) => (
+        {snowflakeData.map((sf) => (
           <motion.div
-            key={i}
-            initial={{ top: -20, left: `${Math.random() * 100}%` }}
-            animate={{ top: '110vh', left: `${(Math.random() * 100) + (Math.random() * 10 - 5)}%`, rotate: 360 }}
-            transition={{ duration: 8 + Math.random() * 12, repeat: Infinity, ease: "linear", delay: Math.random() * 10 }}
+            key={sf.id}
+            initial={{ top: -20, left: sf.left }}
+            animate={{ 
+              top: '110vh', 
+              left: `calc(${sf.left} + ${sf.drift}%)`, 
+              rotate: 360 
+            }}
+            transition={{ 
+              duration: sf.duration, 
+              repeat: Infinity, 
+              ease: "linear", 
+              delay: sf.delay 
+            }}
             className="absolute text-winter-blue/20"
           >
-            <Snowflake size={16 + Math.random() * 16} />
+            <Snowflake size={sf.size} />
           </motion.div>
         ))}
       </div>
