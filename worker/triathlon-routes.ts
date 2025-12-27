@@ -2,13 +2,20 @@ import { Hono } from "hono";
 import type { Env } from './core-utils';
 import { TournamentEntity } from "./entities";
 import { ok, bad, isStr } from './core-utils';
-import type { Team, CribbageMatch } from "@shared/types";
+import type { Team, CribbageMatch, TournamentState } from "@shared/types";
 export function triathlonRoutes(app: Hono<{ Bindings: Env }>) {
   const TOURNAMENT_ID = "main-triathlon";
   app.get('/api/tournament', async (c) => {
     const tournament = new TournamentEntity(c.env, TOURNAMENT_ID);
     const state = await tournament.getState();
     return ok(c, state);
+  });
+  app.post('/api/tournament/status', async (c) => {
+    const { status } = (await c.req.json()) as { status: TournamentState['status'] };
+    if (!status) return bad(c, 'Status required');
+    const tournament = new TournamentEntity(c.env, TOURNAMENT_ID);
+    const updated = await tournament.setStatus(status);
+    return ok(c, updated);
   });
   app.post('/api/teams', async (c) => {
     const teamData = (await c.req.json()) as Partial<Team>;
@@ -37,11 +44,11 @@ export function triathlonRoutes(app: Hono<{ Bindings: Env }>) {
     return ok(c, updated);
   });
   app.post('/api/cornhole/match', async (c) => {
-    const { matchId, winnerId, score1, score2 } = (await c.req.json()) as { 
-      matchId: string; 
-      winnerId: string; 
-      score1: number; 
-      score2: number 
+    const { matchId, winnerId, score1, score2 } = (await c.req.json()) as {
+      matchId: string;
+      winnerId: string;
+      score1: number;
+      score2: number
     };
     if (!isStr(matchId) || !isStr(winnerId)) return bad(c, 'Invalid match data');
     const tournament = new TournamentEntity(c.env, TOURNAMENT_ID);

@@ -1,5 +1,5 @@
 import React from "react";
-import { Home, Trophy, Users, Settings, Target, Flag, Calculator } from "lucide-react";
+import { Home, Trophy, Users, Target, Flag, Calculator } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Sidebar,
@@ -53,14 +53,14 @@ export function AppSidebar(): JSX.Element {
                 <Link to="/app"><Target className="w-4 h-4" /> <span>Mini Golf</span></Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
-            <SidebarMenuItem className="opacity-40 grayscale pointer-events-none">
+            <SidebarMenuItem>
               <SidebarMenuButton asChild>
-                <span className="flex items-center gap-2"><Flag className="w-4 h-4" /> <span>Cornhole</span></span>
+                <Link to="/app"><Flag className="w-4 h-4" /> <span>Cornhole</span></Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
-            <SidebarMenuItem className="opacity-40 grayscale pointer-events-none">
+            <SidebarMenuItem>
               <SidebarMenuButton asChild>
-                <span className="flex items-center gap-2"><Calculator className="w-4 h-4" /> <span>Cribbage</span></span>
+                <Link to="/app"><Calculator className="w-4 h-4" /> <span>Cribbage</span></Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
