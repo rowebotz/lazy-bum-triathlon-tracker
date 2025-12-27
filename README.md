@@ -1,6 +1,6 @@
 # Lazy Bum Tracker
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/rowebotz/lazy-bum-triathlon-tracker)
 
 A full-stack application built with Cloudflare Workers, featuring a React frontend with shadcn/ui and Durable Objects for scalable, multi-tenant storage. This demo showcases users, chat boards, and real-time messaging with automatic seeding of mock data.
 
@@ -133,7 +133,7 @@ Output is in `dist/` and served via Cloudflare Pages.
    - Build command: `bun build`
    - Output directory: `dist`
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/rowebotz/lazy-bum-triathlon-tracker)
 
 ## Project Structure
 
