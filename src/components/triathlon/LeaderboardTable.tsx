@@ -4,8 +4,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { motion, Reorder } from 'framer-motion';
-import { Trophy, HelpCircle, Info } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Trophy, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 interface LeaderboardTableProps {
   state: TournamentState;
@@ -28,9 +28,9 @@ export function LeaderboardTable({ state }: LeaderboardTableProps) {
       const gIdx = golfRanks.findIndex(t => t.id === team.id);
       const cIdx = cribbageRanks.findIndex(t => t.id === team.id);
       const chIdx = cornholeRanks.findIndex(t => t.id === team.id);
-      const gPts = gIdx < 10 ? pointScale[gIdx] : 0;
-      const cPts = cIdx < 10 ? pointScale[cIdx] : 0;
-      const chPts = chIdx < 10 ? pointScale[chIdx] : 0;
+      const gPts = gIdx < 10 && gIdx !== -1 ? pointScale[gIdx] : 0;
+      const cPts = cIdx < 10 && cIdx !== -1 ? pointScale[cIdx] : 0;
+      const chPts = chIdx < 10 && chIdx !== -1 ? pointScale[chIdx] : 0;
       return {
         ...team,
         strokes: state.golfScores[team.id] ?? 'N/A',
@@ -44,7 +44,6 @@ export function LeaderboardTable({ state }: LeaderboardTableProps) {
     <div className="space-y-12">
       {topThree.length >= 3 && (
         <div className="flex justify-center items-end gap-4 md:gap-8 pt-8">
-          {/* Silver */}
           <motion.div initial={{ height: 0 }} animate={{ height: 160 }} className="w-24 md:w-32 bg-slate-200 rounded-t-xl flex flex-col items-center justify-end pb-4 relative shadow-inner">
             <div className="absolute -top-16 text-center">
               <img src={topThree[1].avatarUrl} className="w-12 h-12 md:w-16 md:h-16 rounded-full border-4 border-slate-200 mx-auto mb-1" />
@@ -53,7 +52,6 @@ export function LeaderboardTable({ state }: LeaderboardTableProps) {
             <Trophy className="w-8 h-8 text-slate-400 mb-1" />
             <span className="font-bold text-xl">2nd</span>
           </motion.div>
-          {/* Gold */}
           <motion.div initial={{ height: 0 }} animate={{ height: 200 }} className="w-24 md:w-32 bg-yellow-100 rounded-t-xl flex flex-col items-center justify-end pb-4 relative shadow-inner">
             <div className="absolute -top-20 text-center">
               <img src={topThree[0].avatarUrl} className="w-16 h-16 md:w-20 md:h-20 rounded-full border-4 border-yellow-200 mx-auto mb-1" />
@@ -62,7 +60,6 @@ export function LeaderboardTable({ state }: LeaderboardTableProps) {
             <Trophy className="w-10 h-10 text-yellow-500 mb-2 animate-bounce" />
             <span className="font-bold text-2xl">1st</span>
           </motion.div>
-          {/* Bronze */}
           <motion.div initial={{ height: 0 }} animate={{ height: 130 }} className="w-24 md:w-32 bg-amber-50 rounded-t-xl flex flex-col items-center justify-end pb-4 relative shadow-inner">
             <div className="absolute -top-12 text-center">
               <img src={topThree[2].avatarUrl} className="w-10 h-10 md:w-14 md:h-14 rounded-full border-4 border-amber-100 mx-auto mb-1" />
@@ -79,10 +76,33 @@ export function LeaderboardTable({ state }: LeaderboardTableProps) {
             <span>Overall Standings</span>
             <TooltipProvider>
               <Tooltip>
-                <TooltipTrigger><Info className="w-4 h-4 text-muted-foreground" /></TooltipTrigger>
-                <TooltipContent className="max-w-xs p-3 space-y-2">
-                  <p className="font-bold">Point System (per event):</p>
-                  <p className="text-xs text-slate-300">1st: 25pts | 2nd: 18pts | 3rd: 15pts | ... | 10th: 1pt</p>
+                <TooltipTrigger asChild>
+                  <button className="p-1 hover:bg-slate-200 rounded-full transition-colors">
+                    <Info className="w-4 h-4 text-muted-foreground" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent className="max-w-xs p-4 space-y-3 bg-white border border-slate-200 shadow-xl rounded-xl z-50">
+                  <div className="space-y-1">
+                    <p className="font-black text-xs uppercase tracking-widest text-winter-blue">Championship Points</p>
+                    <p className="text-sm text-slate-700 leading-relaxed">
+                      Points are awarded based on final rank in each event (Golf, Cribbage, Cornhole).
+                    </p>
+                  </div>
+                  <div className="bg-slate-50 p-2 rounded-lg grid grid-cols-2 gap-x-4 gap-y-1 text-[10px] font-bold text-slate-600">
+                    <span>🥇 1st: 25pts</span>
+                    <span>🥈 2nd: 18pts</span>
+                    <span>🥉 3rd: 15pts</span>
+                    <span>4th: 12pts</span>
+                    <span>5th: 10pts</span>
+                    <span>6th: 8pts</span>
+                    <span>7th: 6pts</span>
+                    <span>8th: 4pts</span>
+                    <span>9th: 2pts</span>
+                    <span>10th: 1pt</span>
+                  </div>
+                  <p className="text-[10px] text-muted-foreground italic">
+                    Mini Golf: Lowest strokes win. Cribbage: Most wins win. Cornhole: Furthest bracket progression wins.
+                  </p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -101,11 +121,9 @@ export function LeaderboardTable({ state }: LeaderboardTableProps) {
             </TableHeader>
             <TableBody>
               {rankings.map((row, index) => (
-                <motion.tr 
-                  layout 
-                  key={row.id} 
+                <TableRow
+                  key={row.id}
                   className="group transition-colors border-b hover:bg-slate-50/50"
-                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
                 >
                   <TableCell className="text-center font-bold">
                     {index < 3 ? ['🥇', '🥈', '🥉'][index] : index + 1}
@@ -126,7 +144,7 @@ export function LeaderboardTable({ state }: LeaderboardTableProps) {
                       {row.totalPoints}
                     </Badge>
                   </TableCell>
-                </motion.tr>
+                </TableRow>
               ))}
             </TableBody>
           </Table>

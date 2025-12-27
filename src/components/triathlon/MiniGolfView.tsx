@@ -20,6 +20,8 @@ export function MiniGolfView({ teams, scores, onUpdate }: MiniGolfViewProps) {
       toast.error('Please enter a valid stroke count (0-200)');
       return;
     }
+    // Optimization: Don't update if it's the same score
+    if (scores[teamId] === strokes) return;
     try {
       await api('/api/golf', {
         method: 'POST',
@@ -63,6 +65,7 @@ export function MiniGolfView({ teams, scores, onUpdate }: MiniGolfViewProps) {
                         )}
                       </AnimatePresence>
                       <Input
+                        key={`${team.id}-${scores[team.id] || 0}`}
                         type="number"
                         min="0"
                         max="200"

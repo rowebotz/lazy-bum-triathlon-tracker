@@ -31,11 +31,8 @@ export class TournamentEntity extends IndexedEntity<TournamentState> {
       const teams = [...s.teams].sort(() => Math.random() - 0.5);
       const teamCount = teams.length;
       if (teamCount < 2) return s;
-      // Determine number of rounds (power of 2)
       const powerOf2 = Math.ceil(Math.log2(teamCount));
       const totalParticipants = Math.pow(2, powerOf2);
-      const matches: CornholeMatch[] = [];
-      // Create matches for all rounds
       const roundMatches: CornholeMatch[][] = [];
       for (let r = 0; r < powerOf2; r++) {
         const matchesInRound = Math.pow(2, powerOf2 - r - 1);
@@ -52,25 +49,21 @@ export class TournamentEntity extends IndexedEntity<TournamentState> {
         }
         roundMatches.push(currentRound);
       }
-      // Link matches to next rounds
       for (let r = 0; r < powerOf2 - 1; r++) {
         for (let i = 0; i < roundMatches[r].length; i++) {
           const nextMatchIndex = Math.floor(i / 2);
           roundMatches[r][i].nextMatchId = roundMatches[r + 1][nextMatchIndex].id;
         }
       }
-      // Seed first round
       const firstRound = roundMatches[0];
       for (let i = 0; i < totalParticipants / 2; i++) {
         const t1 = teams[i * 2] || null;
         const t2 = teams[i * 2 + 1] || null;
         firstRound[i].team1Id = t1?.id || null;
         firstRound[i].team2Id = t2?.id || null;
-        // Auto-advance byes
         if (t1 && !t2) firstRound[i].winnerId = t1.id;
         if (!t1 && t2) firstRound[i].winnerId = t2.id;
       }
-      // Advance byes to subsequent rounds automatically
       const allMatches = roundMatches.flat();
       this.resolveWinners(allMatches);
       return { ...s, cornholeMatches: allMatches, status: 'active' };
@@ -81,20 +74,24 @@ export class TournamentEntity extends IndexedEntity<TournamentState> {
     while (changed) {
       changed = false;
       for (const m of matches) {
-        if (m.winnerId && m.nextMatchId) {
+        if (m.nextMatchId) {
           const nextMatch = matches.find(nm => nm.id === m.nextMatchId);
           if (nextMatch) {
-            const isTeam1 = m.matchIndex % 2 === 0;
-            if (isTeam1 && nextMatch.team1Id !== m.winnerId) {
-              nextMatch.team1Id = m.winnerId;
+            const isTeam1Slot = m.matchIndex % 2 === 0;
+            const currentParticipant = isTeam1Slot ? nextMatch.team1Id : nextMatch.team2Id;
+            const expectedParticipant = m.winnerId;
+            if (currentParticipant !== expectedParticipant) {
+              // Upstream change detected
+              if (isTeam1Slot) {
+                nextMatch.team1Id = expectedParticipant;
+              } else {
+                nextMatch.team2Id = expectedParticipant;
+              }
+              // If the participant changed, any existing result in the next match is now invalid
+              nextMatch.winnerId = null;
+              nextMatch.score1 = undefined;
+              nextMatch.score2 = undefined;
               changed = true;
-            } else if (!isTeam1 && nextMatch.team2Id !== m.winnerId) {
-              nextMatch.team2Id = m.winnerId;
-              changed = true;
-            }
-            // If the next match now has only one team, it's a bye advance
-            if (nextMatch.team1Id && !nextMatch.team2Id && nextMatch.round > 0) {
-               // Logic for higher rounds could be complex, keeping it simple for now
             }
           }
         }
