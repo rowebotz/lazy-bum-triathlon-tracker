@@ -14,29 +14,27 @@ interface MiniGolfViewProps {
 }
 export function MiniGolfView({ teams, scores, onUpdate }: MiniGolfViewProps) {
   const [savingId, setSavingId] = useState<string | null>(null);
-  // Local state for inputs to prevent jumpy UI during sync
   const [localScores, setLocalScores] = useState<Record<string, number>>({});
   const [activeInput, setActiveInput] = useState<string | null>(null);
-  // Sync local state with props scores only when not focused
   useEffect(() => {
-    const updated = { ...localScores };
-    Object.keys(scores).forEach(tid => {
-      if (tid !== activeInput) {
-        updated[tid] = scores[tid];
-      }
+    setLocalScores(prev => {
+      const updated = { ...prev };
+      Object.keys(scores).forEach(tid => {
+        if (tid !== activeInput) {
+          updated[tid] = scores[tid];
+        }
+      });
+      return updated;
     });
-    setLocalScores(updated);
   }, [scores, activeInput]);
   const updateScore = async (teamId: string, value: string) => {
     setActiveInput(null);
     const strokes = parseInt(value);
     if (isNaN(strokes) || strokes < 0 || strokes > 200) {
       toast.error('Please enter a valid stroke count (0-200)');
-      // Revert local score on error
       setLocalScores(prev => ({ ...prev, [teamId]: scores[teamId] || 0 }));
       return;
     }
-    // Optimization: Don't update if it's the same score
     if (scores[teamId] === strokes) return;
     try {
       await api('/api/golf', {

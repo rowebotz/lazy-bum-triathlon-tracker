@@ -17,6 +17,15 @@ export class TournamentEntity extends IndexedEntity<TournamentState> {
       teams: [...s.teams, team]
     }));
   }
+  async updateTeam(teamId: string, updates: Partial<Team>): Promise<TournamentState> {
+    return this.mutate(s => {
+      const teamIndex = s.teams.findIndex(t => t.id === teamId);
+      if (teamIndex === -1) return s;
+      const updatedTeams = [...s.teams];
+      updatedTeams[teamIndex] = { ...updatedTeams[teamIndex], ...updates };
+      return { ...s, teams: updatedTeams };
+    });
+  }
   async updateGolfScore(teamId: string, strokes: number): Promise<TournamentState> {
     return this.mutate(s => ({
       ...s,
@@ -81,13 +90,11 @@ export class TournamentEntity extends IndexedEntity<TournamentState> {
             const currentParticipant = isTeam1Slot ? nextMatch.team1Id : nextMatch.team2Id;
             const expectedParticipant = m.winnerId;
             if (currentParticipant !== expectedParticipant) {
-              // Upstream change detected
               if (isTeam1Slot) {
                 nextMatch.team1Id = expectedParticipant;
               } else {
                 nextMatch.team2Id = expectedParticipant;
               }
-              // If the participant changed, any existing result in the next match is now invalid
               nextMatch.winnerId = null;
               nextMatch.score1 = undefined;
               nextMatch.score2 = undefined;

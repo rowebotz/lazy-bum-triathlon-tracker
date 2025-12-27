@@ -31,6 +31,14 @@ export function triathlonRoutes(app: Hono<{ Bindings: Env }>) {
     const updated = await tournament.addTeam(newTeam);
     return ok(c, updated);
   });
+  app.patch('/api/teams/:id', async (c) => {
+    const id = c.req.param('id');
+    const updates = (await c.req.json()) as Partial<Team>;
+    if (!id) return bad(c, 'Team ID required');
+    const tournament = new TournamentEntity(c.env, TOURNAMENT_ID);
+    const updated = await tournament.updateTeam(id, updates);
+    return ok(c, updated);
+  });
   app.post('/api/golf', async (c) => {
     const { teamId, strokes } = (await c.req.json()) as { teamId: string; strokes: number };
     if (!isStr(teamId)) return bad(c, 'Invalid teamId');
