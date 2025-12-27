@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from 'sonner';
-import { Check } from 'lucide-react';
+import { Check, Target } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 interface MiniGolfViewProps {
   teams: Team[];

@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
-import { History, PlusCircle, Trophy, ArrowLeftRight } from 'lucide-react';
+import { History, PlusCircle, Trophy, ArrowLeftRight, Calculator } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 interface CribbageManagerProps {
   matches: CribbageMatch[];

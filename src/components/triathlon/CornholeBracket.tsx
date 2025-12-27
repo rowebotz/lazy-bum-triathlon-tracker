@@ -3,7 +3,7 @@ import type { CornholeMatch, Team } from '@shared/types';
 import { api } from '@/lib/api-client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { Trophy, Swords, Zap, ChevronRight, ChevronLeft } from 'lucide-react';
@@ -119,7 +119,10 @@ export function CornholeBracket({ matches, teams, onUpdate }: CornholeBracketPro
       </div>
       <Dialog open={!!selectedMatch} onOpenChange={() => setSelectedMatch(null)}>
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle className="text-center">Record Result</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle className="text-center">Record Result</DialogTitle>
+            <DialogDescription>Enter the final bag toss scores and declare the winner to advance the bracket.</DialogDescription>
+          </DialogHeader>
           {selectedMatch && (
             <div className="grid grid-cols-2 gap-6 pt-4">
               {[
