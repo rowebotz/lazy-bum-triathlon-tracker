@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { Trophy, Swords, Zap, ChevronRight, ChevronLeft } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { cn } from '@/lib/utils';
 interface CornholeBracketProps {
   matches: CornholeMatch[];
   teams: Team[];
@@ -34,7 +35,8 @@ export function CornholeBracket({ matches, teams, onUpdate }: CornholeBracketPro
     }
   };
   const handleMatchClick = (match: CornholeMatch) => {
-    if (!match.team1Id || !match.team2Id) {
+    const isBye = (!match.team1Id || !match.team2Id) && match.round === 0;
+    if (!match.team1Id && !match.team2Id) {
       toast.info("Waiting for results from previous round...");
       return;
     }
@@ -46,7 +48,12 @@ export function CornholeBracket({ matches, teams, onUpdate }: CornholeBracketPro
     try {
       await api('/api/cornhole/match', {
         method: 'POST',
-        body: JSON.stringify({ matchId: selectedMatch.id, winnerId, score1: scores.s1, score2: scores.s2 })
+        body: JSON.stringify({ 
+          matchId: selectedMatch.id, 
+          winnerId, 
+          score1: scores.s1, 
+          score2: scores.s2 
+        })
       });
       onUpdate();
       setSelectedMatch(null);
@@ -98,13 +105,14 @@ export function CornholeBracket({ matches, teams, onUpdate }: CornholeBracketPro
                     className="relative group"
                   >
                     <Card
-                      className={`cursor-pointer transition-all duration-300 rounded-2xl border-2 hover:scale-[1.02] active:scale-[0.98] ${
+                      className={cn(
+                        "cursor-pointer transition-all duration-300 rounded-2xl border-2 hover:scale-[1.02] active:scale-[0.98]",
                         isFinished 
-                        ? 'bg-slate-50 border-slate-100 opacity-80' 
-                        : isReady 
-                          ? 'bg-white border-winter-blue shadow-lg shadow-blue-50' 
-                          : 'bg-white border-dashed border-slate-200'
-                      }`}
+                          ? 'bg-slate-50 border-slate-100 opacity-80' 
+                          : isReady || isBye
+                            ? 'bg-white border-winter-blue shadow-lg shadow-blue-50' 
+                            : 'bg-white border-dashed border-slate-200'
+                      )}
                       onClick={() => handleMatchClick(match)}
                     >
                       <CardContent className="p-4 space-y-3 relative">
@@ -113,19 +121,28 @@ export function CornholeBracket({ matches, teams, onUpdate }: CornholeBracketPro
                             <Trophy className="w-4 h-4" />
                           </div>
                         )}
-                        <div className={`flex items-center justify-between text-xs font-black uppercase tracking-tight ${match.winnerId === t1?.id ? 'text-winter-blue' : isReady ? 'text-slate-700' : 'text-slate-300'}`}>
-                          <span className="truncate max-w-[140px] italic">{t1?.name || (isBye ? 'BYE' : 'TBD')}</span>
+                        <div className={cn(
+                          "flex items-center justify-between text-xs font-black uppercase tracking-tight",
+                          match.winnerId === t1?.id ? 'text-winter-blue' : (isReady || isBye) ? 'text-slate-700' : 'text-slate-300'
+                        )}>
+                          <span className="truncate max-w-[140px] italic">{t1?.name || (isBye && !match.team1Id ? 'BYE' : 'TBD')}</span>
                           <span className="tabular-nums bg-slate-100 px-2 py-0.5 rounded-lg shadow-inner">{match.score1 ?? '-'}</span>
                         </div>
                         <div className="h-px bg-slate-100" />
-                        <div className={`flex items-center justify-between text-xs font-black uppercase tracking-tight ${match.winnerId === t2?.id ? 'text-winter-blue' : isReady ? 'text-slate-700' : 'text-slate-300'}`}>
-                          <span className="truncate max-w-[140px] italic">{t2?.name || (isBye ? 'BYE' : 'TBD')}</span>
+                        <div className={cn(
+                          "flex items-center justify-between text-xs font-black uppercase tracking-tight",
+                          match.winnerId === t2?.id ? 'text-winter-blue' : (isReady || isBye) ? 'text-slate-700' : 'text-slate-300'
+                        )}>
+                          <span className="truncate max-w-[140px] italic">{t2?.name || (isBye && !match.team2Id ? 'BYE' : 'TBD')}</span>
                           <span className="tabular-nums bg-slate-100 px-2 py-0.5 rounded-lg shadow-inner">{match.score2 ?? '-'}</span>
                         </div>
                       </CardContent>
                     </Card>
                     {rIdx < rounds.length - 1 && (
-                      <div className={`absolute top-1/2 -right-8 w-8 h-px -z-10 transition-colors ${isFinished ? 'bg-winter-blue' : 'bg-slate-200'}`} />
+                      <div className={cn(
+                        "absolute top-1/2 -right-8 w-8 h-px -z-10 transition-colors",
+                        isFinished ? 'bg-winter-blue' : 'bg-slate-200'
+                      )} />
                     )}
                   </motion.div>
                 );
@@ -145,25 +162,33 @@ export function CornholeBracket({ matches, teams, onUpdate }: CornholeBracketPro
               {[
                 { id: selectedMatch.team1Id, name: teams.find(t => t.id === selectedMatch.team1Id)?.name, score: scores.s1, key: 's1' as const },
                 { id: selectedMatch.team2Id, name: teams.find(t => t.id === selectedMatch.team2Id)?.name, score: scores.s2, key: 's2' as const }
-              ].map(team => (
-                <div key={team.id || 'tbd'} className="space-y-4 text-center">
-                  <div className="font-black text-xs uppercase tracking-widest text-slate-400 h-8 flex items-center justify-center line-clamp-2 italic">{team.name}</div>
-                  <Input
-                    type="number"
-                    value={team.score}
-                    onChange={e => setScores(s => ({ ...s, [team.key]: parseInt(e.target.value) || 0 }))}
-                    className="text-center text-3xl font-black h-20 rounded-2xl border-winter-blue/10 bg-winter-blue/5 text-winter-blue"
-                  />
-                  <Button
-                    disabled={!team.id}
-                    className={`w-full font-black italic uppercase rounded-xl h-12 ${formData => formData.winnerId === team.id ? 'bg-winter-blue' : 'bg-slate-100 text-slate-500'}`}
-                    variant={team.id ? "default" : "secondary"}
-                    onClick={() => saveResult(team.id!)}
-                  >
-                    Declare Winner
-                  </Button>
-                </div>
-              ))}
+              ].map(team => {
+                const isWinner = selectedMatch.winnerId === team.id && !!team.id;
+                return (
+                  <div key={team.id || 'tbd'} className="space-y-4 text-center">
+                    <div className="font-black text-xs uppercase tracking-widest text-slate-400 h-8 flex items-center justify-center line-clamp-2 italic">{team.name || 'BYE'}</div>
+                    <Input
+                      type="number"
+                      value={team.score}
+                      onChange={e => setScores(s => ({ ...s, [team.key]: parseInt(e.target.value) || 0 }))}
+                      className="text-center text-3xl font-black h-20 rounded-2xl border-winter-blue/10 bg-winter-blue/5 text-winter-blue"
+                    />
+                    <Button
+                      disabled={!team.id}
+                      className={cn(
+                        "w-full font-black italic uppercase rounded-xl h-12 transition-all",
+                        isWinner 
+                          ? 'bg-winter-blue text-white shadow-lg' 
+                          : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                      )}
+                      variant={team.id ? "default" : "secondary"}
+                      onClick={() => team.id && saveResult(team.id)}
+                    >
+                      {isWinner ? "Winner Selected" : "Declare Winner"}
+                    </Button>
+                  </div>
+                );
+              })}
             </div>
           )}
         </DialogContent>

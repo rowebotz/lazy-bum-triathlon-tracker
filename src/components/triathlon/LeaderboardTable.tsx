@@ -7,11 +7,13 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { motion } from 'framer-motion';
 import { Trophy, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 interface LeaderboardTableProps {
   state: TournamentState;
 }
 export function LeaderboardTable({ state }: LeaderboardTableProps) {
   const rankings = useMemo(() => {
+    if (!state?.teams) return [];
     const pointScale = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
     const golfRanks = [...state.teams].sort((a, b) => (state.golfScores[a.id] ?? 999) - (state.golfScores[b.id] ?? 999));
     const cribbageWins: Record<string, number> = {};
@@ -41,51 +43,51 @@ export function LeaderboardTable({ state }: LeaderboardTableProps) {
   }, [state]);
   const topThree = rankings.slice(0, 3);
   return (
-    <div className="space-y-12">
+    <div className="space-y-12 pb-12">
       {topThree.length >= 3 && (
-        <div className="flex justify-center items-end gap-4 md:gap-8 pt-8">
-          <motion.div initial={{ height: 0 }} animate={{ height: 160 }} className="w-24 md:w-32 bg-slate-200 rounded-t-xl flex flex-col items-center justify-end pb-4 relative shadow-inner">
-            <div className="absolute -top-16 text-center">
-              <img src={topThree[1].avatarUrl} className="w-12 h-12 md:w-16 md:h-16 rounded-full border-4 border-slate-200 mx-auto mb-1" />
-              <div className="text-[10px] font-bold line-clamp-1">{topThree[1].name}</div>
+        <div className="flex justify-center items-end gap-2 md:gap-8 pt-20 px-4">
+          <motion.div initial={{ height: 0 }} animate={{ height: 120 }} className="w-24 md:w-32 bg-slate-200 rounded-t-xl flex flex-col items-center justify-end pb-4 relative shadow-inner">
+            <div className="absolute -top-16 text-center w-full">
+              <img src={topThree[1].avatarUrl} className="w-10 h-10 md:w-16 md:h-16 rounded-full border-4 border-slate-200 mx-auto mb-1" />
+              <div className="text-[10px] font-bold line-clamp-1 px-1">{topThree[1].name}</div>
             </div>
-            <Trophy className="w-8 h-8 text-slate-400 mb-1" />
-            <span className="font-bold text-xl">2nd</span>
+            <Trophy className="w-6 h-6 md:w-8 md:h-8 text-slate-400 mb-1" />
+            <span className="font-bold text-lg md:text-xl">2nd</span>
           </motion.div>
-          <motion.div initial={{ height: 0 }} animate={{ height: 200 }} className="w-24 md:w-32 bg-yellow-100 rounded-t-xl flex flex-col items-center justify-end pb-4 relative shadow-inner">
-            <div className="absolute -top-20 text-center">
-              <img src={topThree[0].avatarUrl} className="w-16 h-16 md:w-20 md:h-20 rounded-full border-4 border-yellow-200 mx-auto mb-1" />
-              <div className="text-[10px] font-bold line-clamp-1">{topThree[0].name}</div>
+          <motion.div initial={{ height: 0 }} animate={{ height: 160 }} className="w-24 md:w-32 bg-yellow-100 rounded-t-xl flex flex-col items-center justify-end pb-4 relative shadow-inner">
+            <div className="absolute -top-20 text-center w-full">
+              <img src={topThree[0].avatarUrl} className="w-14 h-14 md:w-20 md:h-20 rounded-full border-4 border-yellow-200 mx-auto mb-1" />
+              <div className="text-[10px] font-bold line-clamp-1 px-1">{topThree[0].name}</div>
             </div>
-            <Trophy className="w-10 h-10 text-yellow-500 mb-2 animate-bounce" />
-            <span className="font-bold text-2xl">1st</span>
+            <Trophy className="w-8 h-8 md:w-10 md:h-10 text-yellow-500 mb-2 animate-bounce" />
+            <span className="font-bold text-xl md:text-2xl">1st</span>
           </motion.div>
-          <motion.div initial={{ height: 0 }} animate={{ height: 130 }} className="w-24 md:w-32 bg-amber-50 rounded-t-xl flex flex-col items-center justify-end pb-4 relative shadow-inner">
-            <div className="absolute -top-12 text-center">
-              <img src={topThree[2].avatarUrl} className="w-10 h-10 md:w-14 md:h-14 rounded-full border-4 border-amber-100 mx-auto mb-1" />
-              <div className="text-[10px] font-bold line-clamp-1">{topThree[2].name}</div>
+          <motion.div initial={{ height: 0 }} animate={{ height: 90 }} className="w-24 md:w-32 bg-amber-50 rounded-t-xl flex flex-col items-center justify-end pb-4 relative shadow-inner">
+            <div className="absolute -top-12 text-center w-full">
+              <img src={topThree[2].avatarUrl} className="w-8 h-8 md:w-14 md:h-14 rounded-full border-4 border-amber-100 mx-auto mb-1" />
+              <div className="text-[10px] font-bold line-clamp-1 px-1">{topThree[2].name}</div>
             </div>
-            <Trophy className="w-6 h-6 text-amber-600 mb-1" />
-            <span className="font-bold text-lg">3rd</span>
+            <Trophy className="w-5 h-5 md:w-6 md:h-6 text-amber-600 mb-1" />
+            <span className="font-bold text-sm md:text-lg">3rd</span>
           </motion.div>
         </div>
       )}
-      <Card className="border-none shadow-soft overflow-hidden">
+      <Card className="border-none shadow-soft overflow-hidden mx-auto max-w-4xl">
         <CardHeader className="bg-slate-50 border-b py-4">
           <CardTitle className="text-xl flex items-center justify-between">
             <span>Overall Standings</span>
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button className="p-1 hover:bg-slate-200 rounded-full transition-colors">
+                  <button className="p-1 hover:bg-slate-200 rounded-full transition-colors" aria-label="Point rules">
                     <Info className="w-4 h-4 text-muted-foreground" />
                   </button>
                 </TooltipTrigger>
-                <TooltipContent className="max-w-xs p-4 space-y-3 bg-white border border-slate-200 shadow-xl rounded-xl z-50">
+                <TooltipContent className="max-w-xs p-4 space-y-3 bg-white border border-slate-200 shadow-xl rounded-xl z-[100]">
                   <div className="space-y-1">
                     <p className="font-black text-xs uppercase tracking-widest text-winter-blue">Championship Points</p>
                     <p className="text-sm text-slate-700 leading-relaxed">
-                      Points are awarded based on final rank in each event (Golf, Cribbage, Cornhole).
+                      Points are awarded based on final rank in each event.
                     </p>
                   </div>
                   <div className="bg-slate-50 p-2 rounded-lg grid grid-cols-2 gap-x-4 gap-y-1 text-[10px] font-bold text-slate-600">
@@ -100,9 +102,6 @@ export function LeaderboardTable({ state }: LeaderboardTableProps) {
                     <span>9th: 2pts</span>
                     <span>10th: 1pt</span>
                   </div>
-                  <p className="text-[10px] text-muted-foreground italic">
-                    Mini Golf: Lowest strokes win. Cribbage: Most wins win. Cornhole: Furthest bracket progression wins.
-                  </p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -146,6 +145,13 @@ export function LeaderboardTable({ state }: LeaderboardTableProps) {
                   </TableCell>
                 </TableRow>
               ))}
+              {rankings.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} className="text-center py-12 text-muted-foreground font-bold uppercase text-xs">
+                    No data available yet.
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>

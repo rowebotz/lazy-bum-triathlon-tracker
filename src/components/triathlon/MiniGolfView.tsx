@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { Team } from '@shared/types';
 import { api } from '@/lib/api-client';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -14,10 +14,26 @@ interface MiniGolfViewProps {
 }
 export function MiniGolfView({ teams, scores, onUpdate }: MiniGolfViewProps) {
   const [savingId, setSavingId] = useState<string | null>(null);
+  // Local state for inputs to prevent jumpy UI during sync
+  const [localScores, setLocalScores] = useState<Record<string, number>>({});
+  const [activeInput, setActiveInput] = useState<string | null>(null);
+  // Sync local state with props scores only when not focused
+  useEffect(() => {
+    const updated = { ...localScores };
+    Object.keys(scores).forEach(tid => {
+      if (tid !== activeInput) {
+        updated[tid] = scores[tid];
+      }
+    });
+    setLocalScores(updated);
+  }, [scores, activeInput]);
   const updateScore = async (teamId: string, value: string) => {
+    setActiveInput(null);
     const strokes = parseInt(value);
     if (isNaN(strokes) || strokes < 0 || strokes > 200) {
       toast.error('Please enter a valid stroke count (0-200)');
+      // Revert local score on error
+      setLocalScores(prev => ({ ...prev, [teamId]: scores[teamId] || 0 }));
       return;
     }
     // Optimization: Don't update if it's the same score
@@ -32,7 +48,11 @@ export function MiniGolfView({ teams, scores, onUpdate }: MiniGolfViewProps) {
       onUpdate();
     } catch (err) {
       toast.error('Failed to update score');
+      setLocalScores(prev => ({ ...prev, [teamId]: scores[teamId] || 0 }));
     }
+  };
+  const handleInputChange = (teamId: string, value: string) => {
+    setLocalScores(prev => ({ ...prev, [teamId]: parseInt(value) || 0 }));
   };
   return (
     <Card className="border-none shadow-soft overflow-hidden">
@@ -65,13 +85,18 @@ export function MiniGolfView({ teams, scores, onUpdate }: MiniGolfViewProps) {
                         )}
                       </AnimatePresence>
                       <Input
-                        key={`${team.id}-${scores[team.id] || 0}`}
                         type="number"
                         min="0"
                         max="200"
-                        defaultValue={scores[team.id] || 0}
+                        value={localScores[team.id] ?? (scores[team.id] || 0)}
+                        onFocus={() => setActiveInput(team.id)}
+                        onChange={(e) => handleInputChange(team.id, e.target.value)}
                         onBlur={(e) => updateScore(team.id, e.target.value)}
-                        className={`w-24 text-right font-bold tabular-nums transition-all ${savingId === team.id ? 'border-green-500 ring-1 ring-green-100' : 'focus:ring-[#1a472a]'}`}
+                        className={`w-24 text-right font-bold tabular-nums transition-all ${
+                          savingId === team.id 
+                            ? 'border-green-500 ring-1 ring-green-100' 
+                            : 'focus:ring-winter-blue focus:border-winter-blue'
+                        }`}
                       />
                     </div>
                   </TableCell>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Trophy, Snowflake, Calendar, MapPin, Phone, Mail, ArrowRight, ExternalLink } from 'lucide-react';
+import { Trophy, Snowflake, Calendar, MapPin, Phone, Mail, ArrowRight, ExternalLink, RefreshCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,6 +10,7 @@ import { AvatarSelector } from '@/components/triathlon/AvatarSelector';
 import { api } from '@/lib/api-client';
 import type { TournamentState } from '@shared/types';
 import { motion, AnimatePresence } from 'framer-motion';
+import { cn } from '@/lib/utils';
 export function HomePage() {
   const navigate = useNavigate();
   const [state, setState] = useState<TournamentState | null>(null);
@@ -18,12 +19,10 @@ export function HomePage() {
       .then(setState)
       .catch(console.error);
   }, []);
-
   const [regOpen, setRegOpen] = useState(false);
   const [regSuccess, setRegSuccess] = useState(false);
   const [formData, setFormData] = useState({ name: '', member1: '', member2: '', avatarUrl: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
-
   const handlePublicRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -33,17 +32,22 @@ export function HomePage() {
         body: JSON.stringify(formData)
       });
       setRegSuccess(true);
+      // Refresh local state to show new team if they are in top 3
+      api<TournamentState>('/api/tournament').then(setState);
     } catch (err) {
       console.error(err);
     } finally {
       setIsSubmitting(false);
     }
   };
-
+  const resetForm = () => {
+    setRegSuccess(false);
+    setFormData({ name: '', member1: '', member2: '', avatarUrl: '' });
+  };
   const PublicRegForm = (
     <AnimatePresence mode="wait">
       {!regSuccess ? (
-        <motion.form 
+        <motion.form
           key="form"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           onSubmit={handlePublicRegister} className="space-y-5 pt-4"
@@ -87,16 +91,16 @@ export function HomePage() {
               />
             </div>
           </div>
-          <AvatarSelector 
-            selectedUrl={formData.avatarUrl} 
-            onSelect={(url) => setFormData(f => ({ ...f, avatarUrl: url }))} 
+          <AvatarSelector
+            selectedUrl={formData.avatarUrl}
+            onSelect={(url) => setFormData(f => ({ ...f, avatarUrl: url }))}
           />
           <Button disabled={isSubmitting} type="submit" className="w-full bg-[#d4a373] hover:bg-[#c39262] text-winter-blue font-black h-14 rounded-2xl shadow-xl italic uppercase text-lg">
             {isSubmitting ? "Registering..." : "Join the Gauntlet"}
           </Button>
         </motion.form>
       ) : (
-        <motion.div 
+        <motion.div
           key="success"
           initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
           className="text-center py-12 space-y-6"
@@ -108,17 +112,22 @@ export function HomePage() {
             <h3 className="text-3xl font-black italic uppercase tracking-tighter text-winter-blue">You're In!</h3>
             <p className="font-bold text-slate-500">Your team has been registered for the 8th Annual Triathlon.</p>
           </div>
-          <Button onClick={() => navigate('/app')} className="w-full bg-winter-blue hover:bg-blue-700 text-white font-black h-14 rounded-2xl shadow-xl italic uppercase">
-            View Your Spot on Leaderboard
-          </Button>
+          <div className="flex flex-col gap-3">
+            <Button onClick={() => navigate('/app')} className="w-full bg-winter-blue hover:bg-blue-700 text-white font-black h-14 rounded-2xl shadow-xl italic uppercase">
+              View Leaderboard
+            </Button>
+            <Button variant="outline" onClick={resetForm} className="w-full border-slate-200 text-slate-500 font-bold h-12 rounded-2xl">
+              <RefreshCcw className="w-4 h-4 mr-2" /> Register Another Team
+            </Button>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
   );
-
   const topThree = useMemo(() => {
-    if (!state || state.teams.length === 0) return [];
+    if (!state || !state.teams || state.teams.length === 0) return [];
     const pointScale = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+    // Exact logic sync with LeaderboardTable
     const golfRanks = [...state.teams].sort((a, b) => (state.golfScores[a.id] ?? 999) - (state.golfScores[b.id] ?? 999));
     const cribbageWins: Record<string, number> = {};
     state.cribbageMatches.forEach(m => { cribbageWins[m.winnerId] = (cribbageWins[m.winnerId] || 0) + 1; });
@@ -134,29 +143,30 @@ export function HomePage() {
       const gIdx = golfRanks.findIndex(t => t.id === team.id);
       const cIdx = cribbageRanks.findIndex(t => t.id === team.id);
       const chIdx = cornholeRanks.findIndex(t => t.id === team.id);
-      const total = (gIdx < 10 ? pointScale[gIdx] : 0) + (cIdx < 10 ? pointScale[cIdx] : 0) + (chIdx < 10 ? pointScale[chIdx] : 0);
-      return { ...team, total };
+      const gPts = gIdx < 10 && gIdx !== -1 ? pointScale[gIdx] : 0;
+      const cPts = cIdx < 10 && cIdx !== -1 ? pointScale[cIdx] : 0;
+      const chPts = chIdx < 10 && chIdx !== -1 ? pointScale[chIdx] : 0;
+      return { ...team, total: gPts + cPts + chPts };
     }).sort((a, b) => b.total - a.total).slice(0, 3);
   }, [state]);
-  const snowflakes = useMemo(() => Array.from({ length: 20 }), []);
+  const snowflakes = useMemo(() => Array.from({ length: 15 }), []);
   return (
     <div className="min-h-screen bg-winter-blue/5 overflow-x-hidden relative">
-      {/* Animated Snowflakes */}
       <div className="fixed inset-0 pointer-events-none z-0">
         {snowflakes.map((_, i) => (
           <motion.div
             key={i}
             initial={{ top: -20, left: `${Math.random() * 100}%` }}
-            animate={{ 
+            animate={{
               top: '110vh',
               left: `${(Math.random() * 100) + (Math.random() * 10 - 5)}%`,
-              rotate: 360 
+              rotate: 360
             }}
-            transition={{ 
-              duration: 5 + Math.random() * 10, 
-              repeat: Infinity, 
+            transition={{
+              duration: 8 + Math.random() * 12,
+              repeat: Infinity,
               ease: "linear",
-              delay: Math.random() * 10 
+              delay: Math.random() * 10
             }}
             className="absolute text-winter-blue/20"
           >
@@ -218,7 +228,7 @@ export function HomePage() {
                 VIEW HUB
                 <ArrowRight className="ml-2 w-6 h-6" />
               </Button>
-              <Dialog open={regOpen} onOpenChange={(o) => { setRegOpen(o); if(!o) setRegSuccess(false); }}>
+              <Dialog open={regOpen} onOpenChange={(o) => { setRegOpen(o); if(!o) resetForm(); }}>
                 <DialogTrigger asChild>
                   <Button
                     size="lg"
@@ -238,7 +248,7 @@ export function HomePage() {
             </div>
             <a
               href="https://kicksforkids406.com/"
-              target="_blank" 
+              target="_blank"
               rel="noopener noreferrer"
               className="group flex items-center gap-3 bg-white/10 hover:bg-white/20 p-4 rounded-2xl border border-white/10 transition-all"
             >
@@ -315,7 +325,4 @@ export function HomePage() {
       </div>
     </div>
   );
-}
-function cn(...inputs: any[]) {
-  return inputs.filter(Boolean).join(' ');
 }
